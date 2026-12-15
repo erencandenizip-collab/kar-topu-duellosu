@@ -386,13 +386,15 @@ const SPR=["....ww......","...dccd.....","..dccccd....",".dccccccd...",".wwwwwww
 const SPRU=SPR.map(r=>r.split(''));SPRU[14][10]='.';SPRU[9][11]='c';SPRU[8][11]='c';SPRU[7][11]='w';SPRU[10][10]='c';
 const SPRI=SPR.map(r=>r.split(''));
 function say(i,k){bubbles[i]={txt:SAYS[k],t:2.6};beep(660,.05,.04,990);if(k===1){gust={t:0,dir:G.p!=null?-P[G.p].dir:(i===0?1:-1)};noise(1.4,500,.16);setTimeout(()=>noise(.9,380,.1),500)}if(k===3){tremor=1.2;noise(.6,180,.12)}if(k===5){wallUp={t:0};noise(.3,260,.25);beep(110,.25,.05,220);setTimeout(()=>noise(.25,220,.18),950)}if(k===4){cat={t:0};setTimeout(()=>{beep(740,.08,.03,1100);setTimeout(()=>beep(990,.18,.03,620),110)},900)}if(k===0){bird={t:0,dir:i===0?1:-1};setTimeout(()=>{beep(1760,.06,.025,2200);setTimeout(()=>beep(1980,.05,.02,2400),90)},300)}}
-function drawCat(dt){if(!cat)return;cat.t+=dt;const t=cat.t,wt=GY-WH(),L0=-OX-12;let x,y,pose='run';
- if(t<1.2){x=L0+(146-L0)*(t/1.2);y=GY}else if(t<1.6){const u=(t-1.2)/.4;x=146+12*u;y=GY+(wt-GY)*u-Math.sin(u*Math.PI)*14;pose='jump'}else if(t<2.8){x=158;y=wt;pose='sit'}else if(t<3.2){const u=(t-2.8)/.4;x=158+18*u;y=wt+(GY-wt)*u-Math.sin(u*Math.PI)*10;pose='jump'}else if(t<4.4){x=176+(VW+OX+14-176)*((t-3.2)/1.2);y=GY}else{cat=null;return}
- x=Math.round(x);y=Math.round(y);const leg=((clock*12)|0)%2;
+function catPos(){const t=cat.t,wt=GY-WH(),L0=-OX-12;let x,y,pose='run';
+ if(t<1.2){x=L0+(146-L0)*(t/1.2);y=GY}else if(t<1.6){const u=(t-1.2)/.4;x=146+12*u;y=GY+(wt-GY)*u-Math.sin(u*Math.PI)*14;pose='jump'}else if(t<2.8){x=158;y=wt;pose='sit'}else if(t<3.2){const u=(t-2.8)/.4;x=158+18*u;y=wt+(GY-wt)*u-Math.sin(u*Math.PI)*10;pose='jump'}else if(t<4.4){x=176+(VW+OX+14-176)*((t-3.2)/1.2);y=GY}else return null;
+ return{x:Math.round(x),y:Math.round(y),pose}}
+function drawCat(dt){if(!cat)return;cat.t+=dt*(cat.hit?1.6:1);const cp=catPos();if(!cp){cat=null;return}const{x,y,pose}=cp;const leg=((clock*12)|0)%2;
  if(pose==='sit'){px(x-3,y-7,6,7,'o');px(x-2,y-10,5,4,'o');px(x-2,y-11,1,1,'o');px(x+2,y-11,1,1,'o');px(x-1,y-9,1,1,'k');px(x+1,y-9,1,1,'k');px(x-3,y-5,6,1,'B');px(x-3,y-3,6,1,'B');const tf=Math.round(Math.sin(clock*6)*2);px(x-5,y-2+tf,2,1,'o');px(x-6,y-3+tf,1,2,'o')}
  else{px(x-4,y-5,8,3,'o');px(x+3,y-8,4,4,'o');px(x+3,y-9,1,1,'o');px(x+6,y-9,1,1,'o');px(x+5,y-7,1,1,'k');px(x-2,y-5,1,3,'B');px(x+1,y-5,1,3,'B');px(x-6,y-7,2,1,'o');px(x-7,y-8,1,2,'o');
   if(pose==='jump'){px(x-4,y-2,2,1,'o');px(x+3,y-2,2,1,'o')}else{px(x-4+leg,y-2,1,2,'o');px(x-1-leg,y-2,1,2,'o');px(x+2+leg,y-2,1,2,'o');px(x+4-leg,y-2,1,2,'o')}}}
-function drawBird(dt){if(!bird)return;bird.t+=dt/3.2;if(bird.t>=1){bird=null;return}const x=bird.dir>0?-OX-10+(VW+2*OX+20)*bird.t:VW+OX+10-(VW+2*OX+20)*bird.t,y=Math.round(64+Math.sin(bird.t*12)*4),up=((clock*8)|0)%2;
+function birdPos(){const x=bird.dir>0?-OX-10+(VW+2*OX+20)*bird.t:VW+OX+10-(VW+2*OX+20)*bird.t;return{x:Math.round(x),y:Math.round(64+Math.sin(bird.t*12)*4-(bird.hit||0)*90)}}
+function drawBird(dt){if(!bird)return;if(bird.hit)bird.hit+=dt;bird.t+=dt/(bird.hit?1.6:3.2);if(bird.t>=1||bird.hit>1.5){bird=null;return}const{x,y}=birdPos(),up=((clock*(bird.hit?20:8))|0)%2;
  const d=bird.dir,q=(dx,dy,w,h,c)=>px(d>0?x+dx:x-dx-w+1,y+dy,w,h,c);q(-5,-1,11,5,'k');q(-4,0,9,3,'w');q(4,-3,4,4,'k');q(5,-2,2,2,'w');q(7,-1,2,1,'y');q(-7,0,3,1,'k');
  if(up){q(-3,-7,6,6,'k');q(-2,-6,4,5,'G');q(-1,-8,2,2,'k')}else{q(-3,3,6,5,'k');q(-2,3,4,4,'G')}}
 function drawBubbles(){bubbles.forEach((b,i)=>{if(!b)return;const p=P[i],w=Math.round(b.txt.length*3.6+10),x=cl(p.x-w/2,-OX+2,VW+OX-w-2),y=GY-46;
@@ -409,16 +411,20 @@ const hand=i=>[P[i].x+P[i].dir*5,GY-14];
 function pull(a){let dx=a.sx-a.x,dy=a.sy-a.y;const l=Math.hypot(dx,dy),m=VMAX/KV;if(l>m){dx*=m/l;dy*=m/l}return[dx*KV,dy*KV]}
 function launch(){const g=G,a=g.aim;g.aim=null;const[vx,vy]=pull(a);if(Math.hypot(vx,vy)<25){if(online())send({t:'aim',a:null});return}
  const ph=rnd(0,TAU);makeBall(vx,vy,ph);if(online())send({t:'launch',vx,vy,ph})}
-function makeBall(vx,vy,ph){const g=G,[hx,hy]=hand(g.p);g.aim=null;g.acc=0;g.ball={x:hx,y:hy,vx,vy,t:0,ph,trail:[],stop:false};noise(.15,1500,.15);beep(440,.1,.04,880)}
+function makeBall(vx,vy,ph){const g=G,[hx,hy]=hand(g.p);g.aim=null;g.acc=0;g.ball={x:hx,y:hy,vx,vy,t:0,ph,trail:[],stop:false,sb:{bird:!!bird,cat:!!cat,wall:!!wallUp}};noise(.15,1500,.15);beep(440,.1,.04,880)}
 function finishThrow(t2,col){G.res={txt:t2,col};G.endT=1.6}
 function outcome(kind,x,y,d){const g=G,o=1-g.p;g.ball=null;
  if(kind==='hit'||kind==='head'){const head=kind==='head';P[o].hp=Math.max(0,P[o].hp-d);P[o].hurt=1.2;P[g.p].hits=(P[g.p].hits||0)+1;splat(x,y);shake=head?5:3;
   noise(.3,900,.4);beep(head?330:262,.3,.06,80);pops.push({x:P[o].x,y:GY-30,t:0,txt:'−'+d,col:'y',sz:head?14:11});finishThrow(head?'KAFADAN! −35':'İSABET! −20',P[g.p].ui)}
+ else if(kind==='bird'){splat(x,y);if(bird)bird.hit=.01;beep(1900,.05,.04,2600);setTimeout(()=>beep(2200,.08,.04,1400),80);finishThrow('KUŞA ÇARPTI!','y')}
+ else if(kind==='cat'){splat(x,y);if(cat)cat.hit=1;beep(700,.1,.04,1200);setTimeout(()=>beep(1100,.25,.04,500),100);finishThrow('KEDİYE ÇARPTI!','o')}
  else{if(kind!=='out')splat(x,y);finishThrow(kind==='wall'?'DUVARA ÇARPTI':'ISKA','G')}}
 function collide(b){const op=P[1-G.p];
  if(Math.hypot(b.x-op.x,b.y-(GY-14))<5.5+1.5)return'head';
  if(((b.x-op.x)/7.5)**2+((b.y-(GY-6))/8.5)**2<1)return'hit';
- if(Math.abs(b.x-160)<wall.w/2+1&&b.y>GY-WH()-1)return'wall';
+ const wh=b.sb&&b.sb.wall?WH():wall.h;if(Math.abs(b.x-160)<wall.w/2+1&&b.y>GY-wh-1)return'wall';
+ if(b.sb&&b.sb.bird&&bird&&!bird.hit){const q=birdPos();if(Math.abs(b.x-q.x)<7&&Math.abs(b.y-(q.y-1))<5)return'bird'}
+ if(b.sb&&b.sb.cat&&cat&&!cat.hit){const q=catPos();if(q){const sit=q.pose==='sit';if(Math.abs(b.x-q.x+(sit?0:1))<(sit?5:8)&&b.y>q.y-(sit?12:10)&&b.y<q.y+1)return'cat'}}
  if(b.y>=GY-1)return'miss';
  if(b.x<-80||b.x>400||b.y>280)return'out';return null}
 function updThrow(dt){const g=G;
@@ -497,7 +503,7 @@ cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=toL(e);if(G.pha
 const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')drawEnd();else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!ov.hidden&&document.activeElement.tagName==='INPUT'){const b=document.activeElement.id==='code'?$('bJoin'):ov.querySelector('button');if(b)b.click()}});
-if(QS.get('test'))window.KT={say,get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
+if(QS.get('test'))window.KT={say,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
 menu();
 }
 </script>
