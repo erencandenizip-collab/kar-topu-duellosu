@@ -135,9 +135,9 @@ const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').
 /* ---------- menü ---------- */
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;
  card.innerHTML='<h1>SARE VE HÜSEYİN’İN KAR SAVAŞI</h1><p><b>Kaybedenin kahveyi ısmarlayacağı</b> resmî ve son derece ciddi bir savaş.</p><p class="sub" style="font-size:15px">Kurallar: Kaybeden kahveyi ısmarlar, şekerini de kendisi karıştırır. “Ben aslında yenilmedim, rüzgâr vardı” bahanesi geçersizdir. Rövanş hakkı saklıdır ama kahve borcu silinmez.</p><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
- '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider. Dikkat: 2 karenin içinde gizli taş var. Küreğin taşa çarparsa kovadaki bütün kar gider!</li>'+
+ '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider. Dikkat: bir karenin içinde gizli taş var. Küreğin taşa çarparsa kovadaki bütün kar gider!</li>'+
  '<li><b>Top sayısı.</b> Kovan %30 dolarsa 1, %50 dolarsa 2, %80 dolarsa 3 kar topu yaparsın. Süre içinde %100’e çıkmak mümkün.</li>'+
- '<li><b>Yuvarla.</b> Her topun kenarını kesikli çizgiye it. Yuvarlak top dümdüz gider, yamuk top sallanır.</li>'+
+ '<li><b>Yuvarla.</b> Her topun etrafına parmağınla tek hamlede bir daire çiz. Ne kadar düzgün çizersen top o kadar yuvarlak olur. Yuvarlak top dümdüz gider, yamuk top sallanır.</li>'+
  '<li><b>Fırlat.</b> Bas, geri çek, bırak. Kafa 35, vücut 20 can götürür.</li></ol>'+
  '<div class="btns"><button id="bOn">İki bilgisayardan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;
@@ -210,7 +210,7 @@ function applyRound(m){if(m.fresh)resetGame();round=m.round;first=(round-1)%2;wa
  seq=online()?[['collect',me],['wait'],['throws'],['end']]:[['collect',first],['collect',1-first],['throws'],['end']];si=0;step()}
 function step(){const s=seq[si++];if(!s)return;const[k,i]=s;
  const head='<p class="sub">TUR '+round+' / '+ROUNDS+'</p>';
- if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Dikkat: 2 karede gizli taş var, taşa çarparsan kovadaki bütün kar gider! Kova %30 = 1 top · %50 = 2 top · %80 = 3 top. %100’e ulaşmak mümkün. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
+ if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Dikkat: bir karede gizli taş var, taşa çarparsan kovadaki bütün kar gider! Kova %30 = 1 top · %50 = 2 top · %80 = 3 top. %100’e ulaşmak mümkün. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
  else if(k==='wait'){if(P[0].balls&&P[1].balls)return step();G={phase:'wait'};dialog('<h2 class="blink">'+nm(1-me)+' hazırlanıyor…</h2><p class="sub">O da toplarını yapınca atışlar başlayacak.</p>')}
  else if(k==='throws'){const a=P[first].balls.length,b=P[1-first].balls.length,list=[];
   for(let n=0;n<3;n++){if(n<a)list.push(['throw',first]);if(n<b)list.push(['throw',1-first])}
@@ -239,7 +239,7 @@ const FC=8,FR=4,CW=36,CH=28,TARGET=500,FX=(VW-FC*CW)/2,FY=44;
 function startCollect(i){const cells=[];const total=TARGET;
  for(let k=0;k<FC*FR;k++){const depth=10+R()*70;
   cells.push({c:k%FC,r:Math.floor(k/FC),depth,dug:0,soil:false,dirt:0,sp:Array.from({length:3},()=>[2+Math.floor(R()*(CW-6)),2+Math.floor(R()*(CH-6))])})}
- const rk=[];while(rk.length<2){const q=Math.floor(R()*cells.length);if(!rk.includes(q))rk.push(q)}rk.forEach(q=>{const c=cells[q];c.rock=Math.max(4,c.depth*rnd(.15,.85))});
+ const rk=[];while(rk.length<1){const q=Math.floor(R()*cells.length);if(!rk.includes(q))rk.push(q)}rk.forEach(q=>{const c=cells[q];c.rock=Math.max(4,c.depth*rnd(.15,.85))});
  pops=[];G={phase:'collect',p:i,t:CT,cells,total,dig:null,amt:0,cool:0,crunch:0}}
 const cellAt=(x,y)=>{const c=Math.floor((x-FX)/CW),r=Math.floor((y-FY)/CH);return c>=0&&c<FC&&r>=0&&r<FR?G.cells[r*FC+c]:null};
 const cxy=c=>[FX+c.c*CW+CW/2,FY+c.r*CH+CH/2-1];
@@ -261,7 +261,7 @@ function digFail(){const d=G.dig,c=d.c;G.dig=null;G.cool=.3;c.soil=true;c.dirt=1
 function updCollect(dt){G.t-=dt;G.cool-=dt;G.cells.forEach(c=>c.dirt=Math.max(0,c.dirt-dt*.8));
  const d=G.dig;if(d){d.t+=dt;if(d.t>.1){d.d+=SPD*dt;G.crunch-=dt;const k=warnK(d.c.depth-d.c.dug-d.d);if(G.crunch<=0){if(k>0){G.crunch=.16-.1*k;beep(500+700*k,.04,.05)}else{G.crunch=.08;noise(.04,2200,.1)}}}if(d.c.rock&&d.c.dug+d.d>=d.c.rock)rockHit();else if(d.c.dug+d.d>=d.c.depth)digFail()}
  if(G.t<=0){if(G.dig)digEnd();const i=G.p,pc=Math.min(1,G.amt/G.total),n=ballsFor(pc);G={phase:'idle'};pops=[];
-  const msg=n?'<p><b>Şimdi '+n+' topu tek tek yuvarla.</b> Topun kenarını kesikli çizgiye doğru it ya da çek. Her top için '+ST+' saniyen var.</p>':'<p>%30’a ulaşamadın, bu tur kar topun yok. Bir dahaki tura!</p>';
+  const msg=n?'<p><b>Şimdi '+n+' topu tek tek yuvarla.</b> Topun etrafına parmağınla ya da fareyle tek hamlede bir daire çiz. Top senin çizdiğin şekli alır. Süre sınırı yok.</p>':'<p>%30’a ulaşamadın, bu tur kar topun yok. Bir dahaki tura!</p>';
   jingle(n?[523,659,784]:[392,330,262]);
   dialog('<h2>'+sq(i)+'Süre bitti!</h2><div class="big">%'+Math.round(pc*100)+'</div><p class="sub">kova doluluğu</p>'+ballIcons(n)+msg,n?'Toplara geç':'Devam',()=>{if(n)startShape(i,n,[]);else finishBalls(i,[])})}}
 function drawCollect(){const g=G;
@@ -289,39 +289,52 @@ function drawCollect(){const g=G;
  T('%'+Math.round(pc*100)+' · '+ballsFor(pc)+' top',VW/2,16,8,'w');
  hudTop(g.p,'KAR TOPLA',g.t)}
 
-/* ---------- 2. aşama: yuvarlama ---------- */
-const N=64,RB=34,SCX=160,SCY=100;
+/* ---------- 2. aşama: yuvarlama (tek hamlede daire çiz) ---------- */
+const N=64,RB=34,SCX=160,SCY=88;
 function startShape(i,n,rds){const r=new Float32Array(N).fill(RB);
- for(let k=0;k<6;k++){const a=rnd(0,N),w=rnd(3,8),amp=RB*rnd(.08,.24)*(R()<.75?1:-.7);for(let j=0;j<N;j++){let dd=Math.abs(j-a);dd=Math.min(dd,N-dd);r[j]+=amp*Math.exp(-(dd*dd)/(2*w*w))}}
- G={phase:'shape',p:i,n,rds,r,t:ST,rot:0,ptr:null,sfx:0};fin.hidden=false;fin.textContent=rds.length+1<n?'Top hazır, sıradaki':'Top hazır'}
-function roundness(){let s=0;for(let j=0;j<N;j++)s+=Math.abs(G.r[j]-RB);return cl(1-s/N/RB*6)}
-const rAt=a=>{a=((a-G.rot)%TAU+TAU)%TAU;const f=a/TAU*N,j=Math.floor(f)%N,u=f-Math.floor(f);return G.r[j]*(1-u)+G.r[(j+1)%N]*u};
-function updShape(dt){const g=G;g.t-=dt;g.rot+=dt*(calm?.25:.45);
- if(g.ptr){const[x,y]=g.ptr,dx=x-SCX,dy=y-SCY,dist=Math.hypot(dx,dy);let a=Math.atan2(dy,dx)-g.rot;a=((a%TAU)+TAU)%TAU;const c=a/TAU*N;let moved=0;
-  for(let o=-5;o<=5;o++){const j=((Math.round(c)+o)%N+N)%N,w=Math.cos(o/6*Math.PI/2)**2,r=g.r[j];
-   if(dist<r&&dist>r-20){g.r[j]+=(dist-r)*Math.min(1,w*10*dt);moved+=r-dist}else if(dist>=r&&dist<r+16){g.r[j]+=(dist-r)*Math.min(1,w*3.5*dt);moved+=dist-r}}
-  g.sfx-=dt;if(moved>1&&g.sfx<=0){g.sfx=.1;noise(.04,2600,.06);if(R()<.5)parts.push({x,y,vx:rnd(-20,20),vy:rnd(-30,-10),s:1,col:'w',life:.6,g:100})}}
- if(g.t<=0)endShape()}
-function endShape(){if(G.phase!=='shape')return;const g=G,rd=roundness();g.rds.push(rd);beep(rd>.8?990:660,.15,.05,rd>.8?1480:880);
- pops.push({x:SCX,y:SCY-48,t:0,txt:'Top '+g.rds.length+': %'+Math.round(rd*100),col:'y',sz:10});
+ for(let k=0;k<6;k++){const a=rnd(0,N),w=rnd(3,8),amp=RB*rnd(.1,.26)*(R()<.75?1:-.7);for(let j=0;j<N;j++){let dd=Math.abs(j-a);dd=Math.min(dd,N-dd);r[j]+=amp*Math.exp(-(dd*dd)/(2*w*w))}}
+ G={phase:'shape',p:i,n,rds,r,from:Float32Array.from(r),to:null,mt:0,rot:0,path:null,drawing:false,wait:0,res:null};fin.hidden=true}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function drawStart(x,y){const g=G;if(g.wait>0)return;g.path=[[x,y]];g.drawing=true}
+function drawMove(x,y){const g=G;if(!g.drawing)return;const l=g.path[g.path.length-1],dd=Math.hypot(x-l[0],y-l[1]);if(dd>=1){const n=Math.ceil(dd/1.5);for(let k=1;k<n;k++)g.path.push([l[0]+(x-l[0])*k/n,l[1]+(y-l[1])*k/n]);g.path.push([x,y]);if(g.path.length%6===0)noise(.03,3000,.04)}}
+function drawEnd(){const g=G;if(!g.drawing)return;g.drawing=false;const pts=g.path;
+ if(pts.length<12){g.path=null;pops.push({x:SCX,y:SCY,t:0,txt:'Topun etrafına daire çiz!',col:'o',sz:8});return}
+ const wc=q=>{let sx=0,sy=0,sw=0;for(let k=1;k<q.length;k++){const w=Math.hypot(q[k][0]-q[k-1][0],q[k][1]-q[k-1][1]);sx+=(q[k][0]+q[k-1][0])/2*w;sy+=(q[k][1]+q[k-1][1])/2*w;sw+=w}return sw?[sx/sw,sy/sw]:[q[0][0],q[0][1]]};
+ {let[c0,c1]=wc(pts),acc=0;for(let k=1;k<pts.length;k++){let d=Math.atan2(pts[k][1]-c1,pts[k][0]-c0)-Math.atan2(pts[k-1][1]-c1,pts[k-1][0]-c0);if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;acc+=d;if(Math.abs(acc)>=TAU){pts.length=k+1;break}}}
+ const[cx,cy]=wc(pts),rs=pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)),m=avg(rs);
+ if(m<8){g.path=null;pops.push({x:SCX,y:SCY,t:0,txt:'Daha büyük çiz!',col:'o',sz:8});return}
+ const sd=Math.sqrt(avg(rs.map(r=>(r-m)**2))),cv=sd/m;
+ let tot=0;for(let k=1;k<pts.length;k++){let d=Math.atan2(pts[k][1]-cy,pts[k][0]-cx)-Math.atan2(pts[k-1][1]-cy,pts[k-1][0]-cx);if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;tot+=d}
+ const cov=cl(Math.abs(tot)/TAU),gap=Math.hypot(pts[0][0]-pts[pts.length-1][0],pts[0][1]-pts[pts.length-1][1])/m;
+ const rd=cl((1-cv*2.5)*Math.min(1,cov/.95)*(gap>.6?.85:1));
+ // top çizilen şekli alır
+ const bins=new Array(N).fill(null);pts.forEach((p,k)=>{const a=((Math.atan2(p[1]-cy,p[0]-cx)-g.rot)%TAU+TAU)%TAU,j=Math.floor(a/TAU*N)%N;bins[j]=bins[j]===null?rs[k]:(bins[j]+rs[k])/2});
+ const to=new Float32Array(N);for(let j=0;j<N;j++){let v=bins[j];if(v===null){for(let o=1;o<N/2&&v===null;o++)v=bins[(j+o)%N]??bins[(j-o+N)%N]}to[j]=RB*cl((v??m)/m,.6,1.4)}
+ g.from=Float32Array.from(g.r);g.to=to;g.mt=0;g.res=rd;g.wait=1.3;
+ const w=rd>.9?['MÜKEMMEL!','l']:rd>.75?['ÇOK İYİ','y']:rd>.5?['FENA DEĞİL','o']:['PATATES OLDU','r'];
+ pops.push({x:SCX,y:SCY+RB+24,t:0,txt:w[0]+' %'+Math.round(rd*100),col:w[1],sz:11});beep(rd>.9?1046:rd>.75?784:rd>.5?523:220,.12,.05,rd>.9?1568:0);noise(.1,1800,.15)}
+function updShape(dt){const g=G;g.rot+=g.drawing?0:dt*(calm?.1:.25);
+ if(g.to){g.mt=Math.min(1,g.mt+dt*3);for(let j=0;j<N;j++)g.r[j]=g.from[j]+(g.to[j]-g.from[j])*g.mt}
+ if(g.wait>0){g.wait-=dt;if(g.wait<=0)endShape()}}
+function endShape(){if(G.phase!=='shape')return;const g=G,rd=g.res||0;g.rds.push(rd);
  if(g.rds.length<g.n)return startShape(g.p,g.n,g.rds);
- fin.hidden=true;finishBalls(g.p,g.rds)}
+ finishBalls(g.p,g.rds)}
 function finishBalls(i,rds){P[i].balls=rds.slice();G={phase:'idle'};if(online())send({t:'balls',rds});
  if(!rds.length)return step();
  dialog('<h2>'+sq(i)+'Topların hazır</h2><div class="row">'+rds.map((r,k)=>'<span class="pill">Top '+(k+1)+'<b>%'+Math.round(r*100)+'</b></span>').join('')+'</div><p class="sub">Yuvarlaklık. %100’e ne kadar yakınsa o kadar düz gider.</p>','Devam',step)}
-fin.onclick=()=>{au();endShape()};
+const rAt=a=>{a=((a-G.rot)%TAU+TAU)%TAU;const f=a/TAU*N,j=Math.floor(f)%N,u=f-Math.floor(f);return G.r[j]*(1-u)+G.r[(j+1)%N]*u};
 function drawShape(){const g=G;
  px(-OX,140,BW,BH,'w');for(let x=-OX;x<BW;x+=3)px(x,140,1,1,'G');
- px(SCX-30,SCY+RB+4,60,3,'G');
- const lx=-.6,ly=-.75;
- for(let y=-RB-14;y<=RB+14;y++)for(let x=-RB-14;x<=RB+14;x++){const d=Math.hypot(x,y);if(d>RB+14)continue;const r=rAt(Math.atan2(y,x));if(d>r)continue;
+ px(SCX-28,SCY+RB+8,56,3,'G');
+ const lx=-.6,ly=-.75,M=Math.round(RB*1.45);
+ for(let y=-M;y<=M;y++)for(let x=-M;x<=M;x++){const d=Math.hypot(x,y);if(d>M)continue;const r=rAt(Math.atan2(y,x));if(d>r)continue;
   let col;if(d>r-1.2)col='n';else{const s=(x*lx+y*ly)/RB+(1-d/r)*.25;col=s>.35?'w':s>0?((x+y)&1?'w':'G'):s>-.35?'G':((x+y)&1?'G':'D')}
   px(SCX+x,SCY+y,1,1,col)}
- for(let k=0;k<72;k++){if(((k+Math.floor(clock*8))%6)<3){const a=k/72*TAU;px(SCX+Math.cos(a)*RB,SCY+Math.sin(a)*RB,1,1,'r')}}
- if(g.ptr){const[x,y]=g.ptr;px(x-3,y-3,7,7,'k');px(x-2,y-2,5,5,P[g.p].coat);px(x-2,y-2,2,1,'w')}
- T('Yuvarlaklık %'+Math.round(roundness()*100),SCX,SCY-RB-18,10,'w');
- T('Top '+(g.rds.length+1)+' / '+g.n,SCX,SCY-RB-6,7,'y');
- hudTop(g.p,'TOPU YUVARLA',g.t)}
+ if(!g.path)for(let k=0;k<80;k++){if(((k+Math.floor(clock*8))%6)<3){const a=k/80*TAU;px(SCX+Math.cos(a)*(RB+8),SCY+Math.sin(a)*(RB+8),1,1,'G')}}
+ if(g.path&&!g.to){const c=P[g.p].coat;g.path.forEach(([x,y])=>{px(x-1,y-1,3,3,'k')});g.path.forEach(([x,y])=>px(x,y,2,2,c))}
+ T('Top '+(g.rds.length+1)+' / '+g.n,SCX,SCY-RB-30,8,'y');
+ T(g.path?'':'Topun etrafına tek hamlede bir daire çiz',SCX,SCY+RB+20,8,'n');
+ T(P[g.p].name,6,8,9,P[g.p].ui,'left');T('TOPU YUVARLA · TUR '+round+'/'+ROUNDS,6,18,6,'G','left')}
 
 /* ---------- 3. aşama: atış ---------- */
 const HS=1/240,KV=5.7,VMAX=340,GRAV=288,WIND=48;
@@ -418,9 +431,9 @@ requestAnimationFrame(frame);
 /* ---------- girdi ---------- */
 let down=false;
 cv.addEventListener('pointerdown',e=>{au();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=toL(e);
- if(G.phase==='collect')digStart(x,y);else if(G.phase==='shape')G.ptr=[x,y];else if(G.phase==='throw'&&!G.ball&&!G.res&&mine(G.p))G.aim={sx:x,sy:y,x,y}});
-cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=toL(e);if(G.phase==='shape')G.ptr=[x,y];else if(G.phase==='throw'&&G.aim&&mine(G.p)){G.aim.x=x;G.aim.y=y}});
-const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')G.ptr=null;else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
+ if(G.phase==='collect')digStart(x,y);else if(G.phase==='shape')drawStart(x,y);else if(G.phase==='throw'&&!G.ball&&!G.res&&mine(G.p))G.aim={sx:x,sy:y,x,y}});
+cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=toL(e);if(G.phase==='shape')drawMove(x,y);else if(G.phase==='throw'&&G.aim&&mine(G.p)){G.aim.x=x;G.aim.y=y}});
+const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')drawEnd();else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!ov.hidden&&document.activeElement.tagName==='INPUT'){const b=document.activeElement.id==='code'?$('bJoin'):ov.querySelector('button');if(b)b.click()}});
 if(QS.get('test'))window.KT={get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
