@@ -676,6 +676,8 @@ function tOp(op,remote){const g=G,k=op[0];if(!T3)return;
  else if(k==='gift'){const gf=op[1];T3.gifts=T3.gifts.filter(q=>q.by!==gf.by);T3.gifts.push(gf);beep(659,.08,.04,988);pops.push({x:giftX(gf),y:136,t:0,txt:'Hediye kondu!',col:'y',sz:8})}
  else if(k==='tear'){const q=T3.gifts.find(o=>o.id===op[1]);if(!q)return;const n=Math.min(4,op[2]|0);if(n<=(q.tear||0))return;q.tear=n;q.sh=.4;tearFx(q);if(n>=4){jingle([784,988,1175,1568]);if(remote)pops.push({x:giftX(q),y:132,t:0,txt:P[1-me].name+' hediyeyi açtı!',col:'y',sz:8});else setTimeout(()=>noteView(q),450)}}
  else if(k==='blink'){T3.blink=op[1]|0}
+ else if(k==='night'){T3.night=op[1]?1:0;beep(T3.night?330:520,.04,.03);noise(.03,3000,.08);toolUI()}
+ else if(k==='cand'){if(!T3.cand)T3.cand=[1,1,1];const i=op[1]|0,v=op[2]?1:0;T3.cand[i]=v;if(v){beep(880,.05,.02,1200);noise(.12,1800,.05)}else{noise(.18,900,.06);for(let q=0;q<5;q++)parts.push({x:CANX[i],y:MANT-CANH[i]-3,vx:rnd(-6,6),vy:rnd(-24,-12),s:1,col:'G',life:1.1,g:-6})}}
  else if(k==='cat'){if(!T3.cats)T3.cats=[];if(T3.cats.length>=5)return;T3.cats.push(op[1]|0);pops.push({x:60,y:140,t:0,txt:'Yeni kedi geldi!',col:'o',sz:9});beep(740,.08,.03,1100);setTimeout(()=>beep(990,.18,.03,620),110);toolUI()}
  else if(k==='hold'){if(remote){g.hold[1-me]=op[1]|0;if(op[1]&&g.tool!=='star'&&!T3.star){g.tool='star';toolUI()}}}
  else if(k==='star'){if(T3.star)return;T3.star=true;g.fin={t:0};g.tool='hand';toolUI()}
@@ -747,6 +749,8 @@ function treeDown(e,x,y){const g=G;if(g.fin||!tpan.hidden)return;g.ptr[e.pointer
  if(g.tool==='light'||g.tool==='rlight'){const room=g.tool==='rlight'?1:0;g.draw={id:nid(),by:online()?me:'L',c:LCOLS[g.lcol],st:g.lst||'mini',pts:[],pid:e.pointerId,room};const mp=room?(litOk(x,y,1)?[Math.round(x),Math.round(y),1]:null):wrapPt(x,y);if(mp)g.draw.pts.push(mp);else g.ban={txt:room?'Ev ışığı ağacın dışına':'Ağaç ışığı ağacın üstüne',t:1.2};return}
  if(g.tool==='star'){if(online()){g.hold[me]=1;doOp(['hold',1])}else g.hold=[Object.keys(g.ptr).length>=1?1:0,Object.keys(g.ptr).length>=2?1:0];return}
  const o=ornAt(x,y);if(o){g.ptr[e.pointerId].lp={o,t:clock};return}
+ if(Math.abs(x-SWX)<6&&Math.abs(y-SWY)<8){doOp(['night',T3.night?0:1]);return}
+ for(let i=0;i<3;i++)if(Math.abs(x-CANX[i])<4&&y<MANT+1&&y>MANT-CANH[i]-9){doOp(['cand',i,(T3.cand||[1,1,1])[i]?0:1]);return}
  const gi=T3.gifts.find(q=>Math.abs(x-giftX(q))<13&&y>FLOOR-22&&y<FLOOR+3);if(gi){if((gi.tear||0)>=4)noteView(gi);else doOp(['tear',gi.id,(gi.tear||0)+1]);return}
  if(Math.abs(x-288)<22&&y>10&&y<68&&!ornAt(x,y)){canarySing();return}
  const ct=(g.cats||[]).find(c=>!c.j&&Math.abs(x-c.x)<10&&Math.abs(y-((c.fy||FLOOR-1)-5))<10);if(ct){ct.purr=1.5;if(ct.mode!=='mantel'&&ct.mode!=='stare'){ct.mode='sit';ct.pal=null}ct.t=3;for(let i=0;i<3;i++)g.hearts.push({x:ct.x+rnd(-6,6),y:(ct.fy||FLOOR-1)-12,t:-i*.2});noise(.6,180,.15);return}
@@ -791,7 +795,7 @@ function drawRoom(){px(-OX,-OY,BW,BH,'d');for(let x=-OX;x<BW;x+=12)px(x,-OY,5,FL
  // şömine
  px(258,104,56,62,'r');for(let y=106;y<166;y+=5)for(let x=258+((y/5)%2?0:4);x<314;x+=9)px(x,y,8,1,'v');px(254,100,64,5,'L');px(270,122,32,44,'k');
  for(let i=0;i<10;i++){const fh=8+Math.abs(Math.sin(clock*8+i*1.7))*10,fx2=273+i*3;px(fx2,166-fh,3,fh,i%3?'o':'y');px(fx2+1,166-fh*.5,1,fh*.5,'y')}px(272,162,28,4,'B');
- drawCage();
+ drawCage();drawSwitch();drawCandles(0);
  // zemin ve halı
  px(-OX,FLOOR,BW,BH,'B');for(let x=-OX;x<BW;x+=16)px(x,FLOOR,1,BH,'k');px(-OX,FLOOR,BW,1,'L');px(96,FLOOR+2,128,10,'r');px(100,FLOOR+4,120,6,'p');px(96,FLOOR+2,128,1,'o')}
 function drawTreeBody(){for(let y=TTOP;y<=TBASE;y++){const w=Math.round(hwAt(y));if(w<0)continue;const jag=((y*7)%5===0)?1:0;
@@ -894,7 +898,15 @@ function drawCage(){const g=G;if(!g.canary)g.canary={p:0,t:2,sing:0,hop:0};const
 function updCanary(dt){const b=G.canary;if(!b)return;b.t-=dt;b.hop=Math.max(0,b.hop-dt*3);b.sing=Math.max(0,b.sing-dt);
  if(b.t<=0){b.t=rnd(2,5);const n=Math.floor(R()*3);if(n!==b.p){b.p=n;b.hop=1;beep(2400,.03,.012,2800)}else if(R()<.3){beep(2600,.04,.012,3200);setTimeout(()=>beep(2900,.05,.012,2500),70)}}}
 function canarySing(){const b=G.canary;if(!b)return;b.sing=2.4;b.hop=1;const ns=[2093,2349,2637,2349,2794,2637,3136];ns.forEach((f,i)=>setTimeout(()=>beep(f,.07,.02,f*1.06),i*110+(i%2)*30))}
-const MANT=99;
+const MANT=99,CANX=[298,305,312],CANH=[9,6,11],SWX=244,SWY=112;
+function drawSwitch(){px(SWX-3,SWY-5,7,10,'w');px(SWX-3,SWY+4,7,1,'G');px(SWX-1,SWY-3,3,6,'G');px(SWX-1,T3.night?SWY:SWY-3,3,3,'D')}
+function drawCandles(glowOnly){const cd=T3.cand||[1,1,1],cats=G.cats||[];for(let i=0;i<3;i++){const x=CANX[i],h=CANH[i],ty=MANT-h;
+  if(!glowOnly){px(x-1,ty,3,h,'w');px(x+1,ty,1,h,'G');px(x-1,ty,3,1,'S');px(x,ty-2,1,2,'k')}
+  if(!cd[i])continue;const near=cats.find(c=>c.fy<FLOOR-2&&Math.abs(c.x-x)<30),lean=near?Math.sign(x-near.x)||1:0,fl=Math.sin(clock*11+i*2)+Math.sin(clock*17+i);
+  const fx=x+lean+(fl>1.2?1:fl<-1.2?-1:0),fh=3+(fl>0?1:0);
+  if(glowOnly){const k=T3.night?1:.5;[[9,.025],[7,.03],[5,.04],[3,.06]].forEach(([r,al])=>glowC(x,ty-4,r,'o',(al+fl*.004)*k));glowC(x,ty-4,2,'y',.12*k);if(!T3.night)continue}
+  px(fx,ty-2-fh,1,fh,'o');px(fx,ty-1-fh+1,1,fh-1,'y');px(x,ty-2,1,1,'y');if(lean)px(fx+lean,ty-2-fh+1,1,1,'o')}}
+
 function catJump(c,x1,y1,h,d,next,nt){c.j={x0:c.x,y0:c.fy,x1,y1,h,d,t:0,next,nt};c.vx=x1-c.x;c.mode='jump';beep(520,.05,.015,780)}
 function lowOrn(){return T3.orn.filter(o=>(o.s||1)===1&&o.y>=FLOOR-32&&o.sh!=='spot')}
 function drawCats(dt){const g=G,list=T3.cats||[];if(!g.cats)g.cats=[];
@@ -957,11 +969,13 @@ function drawTree(){const g=G,f=g.fin;
  if(f&&f.t>3.2&&f.t<9.5){drawOutside(f);return}
  drawRoom();drawRoomDecor();drawLights(!!(f&&f.t>.5)||T3.star,1);drawTreeBody();
  T3.gifts.forEach(drawGift);
+ const nt=T3.night&&!f;if(nt){drawCats(fdt);bx.globalAlpha=.62;px(-OX,-OY,BW,BH,'k');bx.globalAlpha=1;bx.globalCompositeOperation='lighter';glowC(286,152,22,'o',.08+Math.sin(clock*7)*.015);bx.globalCompositeOperation='source-over';for(let i=0;i<10;i++){const fh=8+Math.abs(Math.sin(clock*8+i*1.7))*10;px(273+i*3,166-fh,3,fh,i%3?'o':'y')}drawLights(true,1);T3.orn.forEach(o=>{if((o.s||1)===2&&o.glow&&o.sh!=='spot'){const col=domCol(o);glowC(o.x,o.y,20,col,.14);glowC(o.x,o.y,10,col,.2)}});bx.globalAlpha=.55;px(SWX-3,SWY-5,7,10,'w');bx.globalAlpha=1}
+ bx.globalCompositeOperation='lighter';drawCandles(1);bx.globalCompositeOperation='source-over';
  const dark=f?cl(f.t/1.5)*.55:0;if(dark){bx.globalAlpha=dark;px(-OX,-OY,BW,BH,'k');bx.globalAlpha=1}
- drawLights(!!dark||T3.star,0);
+ drawLights(!!dark||T3.star||!!nt,0);
  T3.orn.forEach(o=>{if(o.glow&&(o.s||1)===1){const col=domCol(o);glowC(o.x,o.y,11,col,.12+Math.sin(clock*3+o.x*.3)*.05);glowC(o.x,o.y,7,col,.18);const an=clock*2+o.x;px(o.x+Math.cos(an)*10,o.y+Math.sin(an)*10,1,1,'w');px(o.x-Math.cos(an*1.3)*9,o.y-Math.sin(an*1.3)*9,1,1,col)}});
- T3.orn.forEach(o=>{if((o.s||1)!==1)return;const c=ornCanvas(o),bmp=o.bump?Math.round(Math.sin(o.bump*20)):0,swx=o.sw?Math.round(Math.sin(o.sw*16)*o.sw*3):0;bx.drawImage(c,Math.round(o.x-7+swx),Math.round(o.y-7+bmp));if(o.gold&&((clock*3+o.x)|0)%3===0)px(o.x+3,o.y-5,1,1,'w')});
- drawCats(fdt);drawSpotCones();
+ T3.orn.forEach(o=>{if((o.s||1)!==1)return;const c=ornCanvas(o),bmp=o.bump?Math.round(Math.sin(o.bump*20)):0,swx=o.sw?Math.round(Math.sin(o.sw*16)*o.sw*3):0;if(nt&&!o.glow&&!o.gold)bx.globalAlpha=.5;bx.drawImage(c,Math.round(o.x-7+swx),Math.round(o.y-7+bmp));bx.globalAlpha=1;if(o.gold&&((clock*3+o.x)|0)%3===0)px(o.x+3,o.y-5,1,1,'w')});
+ if(!nt)drawCats(fdt);drawSpotCones();
  if(T3.star||(g.tool==='star'))drawStarTop(T3.star);
  if(g.tool==='star'&&!T3.star){const p=g.holdT/1.5;px(120,18,80,4,'k');px(121,19,Math.round(78*p),2,'y');[0,1].forEach(i=>T((g.hold[i]?'● ':'○ ')+P[i].name,i?178:142,26,7,g.hold[i]?P[i].ui:'G',i?'left':'right'))}
  if(g.tool==='place'&&g.ghost&&g.pend&&g.pend.sh==='spot'){drawSpotFix(g.ghost[0],g.pend.fx==='ayakli'?Math.max(g.ghost[1],FLOOR+3):g.ghost[1],.7,g.pend.sv,g.pend.fx)}else if(g.tool==='place'&&g.ghost&&g.pend){const gs=g.pend.s||1,gc=ornCanvas({id:'ghost',...g.pend}),gk=gc.width>20?1:gs,GW=gc.width*gk;bx.globalAlpha=(gs===2?g.ghost[1]<=FLOOR+16:inTree(g.ghost[0],g.ghost[1],3))?.75:.3;bx.drawImage(gc,Math.round(g.ghost[0]-GW/2),Math.round(g.ghost[1]-GW/2),GW,GW);bx.globalAlpha=1}
