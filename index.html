@@ -128,12 +128,13 @@ const online=()=>MODE==='online';
 const mine=i=>!online()||i===me;
 const saved=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const pick=a=>a[Math.floor(R()*a.length)];
 const ballsFor=p=>p>=.8?3:p>=.5?2:p>=.3?1:0;
 const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').join('')+'</div>';
 
 /* ---------- menü ---------- */
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;
- card.innerHTML='<h1>KAR TOPU DÜELLOSU</h1><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
+ card.innerHTML='<h1>SARE VE HÜSEYİN’İN KAR SAVAŞI</h1><p><b>Kaybedenin kahveyi ısmarlayacağı</b> resmî ve son derece ciddi bir savaş.</p><p class="sub" style="font-size:15px">Kurallar: Kaybeden kahveyi ısmarlar, şekerini de kendisi karıştırır. “Ben aslında yenilmedim, rüzgâr vardı” bahanesi geçersizdir. Rövanş hakkı saklıdır ama kahve borcu silinmez.</p><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
  '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider. Dikkat: 2 karenin içinde gizli taş var. Küreğin taşa çarparsa kovadaki bütün kar gider!</li>'+
  '<li><b>Top sayısı.</b> Kovan %30 dolarsa 1, %50 dolarsa 2, %80 dolarsa 3 kar topu yaparsın. Süre içinde %100’e çıkmak mümkün.</li>'+
  '<li><b>Yuvarla.</b> Her topun kenarını kesikli çizgiye it. Yuvarlak top dümdüz gider, yamuk top sallanır.</li>'+
@@ -223,8 +224,8 @@ function roundEnd(){G={phase:'idle'};if(P.some(p=>p.hp<=0)||round>=ROUNDS)return
  const h='<h2>Tur '+round+' bitti</h2>'+hpRow()+'<p class="sub">Sonraki turda diğer oyuncu önce başlıyor.</p>';
  if(online())readyDialog(h,'Sonraki tura hazırım');else dialog(h,'Sonraki tur',newRoundLocal)}
 function gameOver(){G={phase:'idle'};over=true;fin.hidden=true;const[a,b]=P;let h;
- if(a.hp===b.hp)h='<h1>BERABERE!</h1><p>İkiniz de aynı canla kaldınız.</p>';
- else{const w=a.hp>b.hp?0:1;h='<p class="sub">KAZANAN</p><h1>'+sq(w)+nm(w)+'</h1><p>Kar savaşının galibi! Kaybeden sıcak çikolatayı ısmarlar.</p>'}
+ if(a.hp===b.hp)h='<h1>BERABERE!</h1><p>İkiniz de aynı canla kaldınız. Kahveyi yarı yarıya ödersiniz, ya da rövanş yapıp borcu netleştirirsiniz.</p>';
+ else{const w=a.hp>b.hp?0:1;h='<p class="sub">KAZANAN</p><h1>'+sq(w)+nm(w)+'</h1><p>'+esc(pick(['Kahveler '+P[1-w].name+'’den! Afiyet olsun.','Tebrikler! '+P[1-w].name+' şimdi kahve sırasına geçiyor.','Zafer kahvesinin tadı bir başka. Faturayı '+P[1-w].name+' öder.','Hakem kararı kesin: '+P[1-w].name+' kahveyi ısmarlıyor, yanına bir de tatlı iyi gider.']))+'</p>'}
  jingle([784,659,784,1046,1318]);
  h+=hpRow()+'<div class="row">'+P.map((p,i)=>'<span class="pill">'+sq(i)+'isabet<b>'+(p.hits||0)+'</b></span>').join('')+'</div>';
  if(online())readyDialog(h,'Rövanş');else dialog(h,'Rövanş',newGameLocal)}
