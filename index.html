@@ -54,6 +54,7 @@ ol li::before{content:counter(s);position:absolute;left:8px;top:7px;width:24px;h
 #fin{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3}
 #fin:active{transform:translateX(-50%) translate(3px,3px)}
 #fin[hidden]{display:none}
+#mus{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));z-index:7;font-size:13px;min-height:36px;padding:2px 10px;margin:0;background:var(--k);color:var(--y);box-shadow:2px 2px 0 var(--w)}
 #taunt{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 16px);align-items:center}
 #taunt[hidden]{display:none}
 #taunt span{font-weight:700;font-size:15px;color:var(--k)}
@@ -64,6 +65,7 @@ ol li::before{content:counter(s);position:absolute;left:8px;top:7px;width:24px;h
 <body>
 <canvas id="c" aria-label="Kar topu oyunu alanı"></canvas>
 <button id="fin" hidden>Top hazır</button>
+<button id="mus" aria-pressed="true">Müzik: açık</button>
 <div id="taunt" hidden><span id="tname"></span></div>
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -86,11 +88,25 @@ let round=0,seq=[],si=0,G={phase:'idle'},pops=[],parts=[],shake=0,wall={h:30,w:2
 
 /* ---------- ses (chiptune) ---------- */
 let AC;
-function au(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
+function au(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();musStart()}catch(e){AC=null}}
 function noise(dur,f,vol){if(!AC)return;try{const n=AC.sampleRate*dur|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<n;i++){if(i%6===0)v=R()*2-1;d[i]=v*(1-i/n)}
  const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;const g=AC.createGain();g.gain.value=vol;s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
 function beep(f,dur,vol,f2){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(f,AC.currentTime);if(f2)o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+dur);
  g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}catch(e){}}
+/* arka plan müziği: özgün, kısık 8-bit döngü */
+let musOn=(()=>{try{return localStorage.getItem('kt8-mus')!=='0'}catch(e){return true}})(),musT=0,musStep=0,musGain=null,musTimer=null;
+const NF=n=>440*2**((n-69)/12);
+const MEL=[76,null,79,81,79,null,76,74, 72,null,74,76,null,74,72,null, 72,null,76,79,77,null,76,72, 74,null,71,74,79,null,null,null,
+ 76,null,79,81,83,null,81,79, 77,null,76,74,72,null,74,null, 76,null,72,74,76,77,76,74, 72,null,null,71,72,null,null,null];
+const BAS=[45,45,41,41,48,48,43,43];
+function musNote(f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(musGain);o.start(t);o.stop(t+d+.02)}
+function musTick(){if(!AC||!musOn)return;const sp=60/112/2;if(musT<AC.currentTime)musT=AC.currentTime+.05;
+ while(musT<AC.currentTime+.3){const k=musStep%64,m=MEL[k];if(m)musNote(NF(m),musT,sp*1.6,'square',.05);
+  if(k%4===0)musNote(NF(BAS[Math.floor(k/8)%8]),musT,sp*3.5,'triangle',.12);
+  if(k%8===4)musNote(NF(BAS[Math.floor(k/8)%8]+19),musT,sp*.8,'square',.02);
+  musT+=sp;musStep++}}
+function musStart(){if(!AC||musTimer)return;musGain=AC.createGain();musGain.gain.value=musOn?.35:0;musGain.connect(AC.destination);musTimer=setInterval(musTick,100)}
+function musSet(on){musOn=on;try{localStorage.setItem('kt8-mus',on?'1':'0')}catch(e){}const b=document.getElementById('mus');b.textContent='Müzik: '+(on?'açık':'kapalı');b.setAttribute('aria-pressed',on);if(musGain)musGain.gain.setTargetAtTime(on?.35:0,AC.currentTime,.05)}
 const jingle=ns=>ns.forEach((f,i)=>setTimeout(()=>beep(f,.12,.05),i*90));
 
 /* ---------- ekran ---------- */
@@ -142,7 +158,7 @@ const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').
 /* ---------- menü ---------- */
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;
  card.innerHTML='<h1>SARE VE HÜSEYİN’İN KAR SAVAŞI</h1><p><b>Kaybedenin kahveyi ısmarlayacağı</b> resmî ve son derece ciddi bir savaş.</p><p class="sub" style="font-size:15px">Kurallar: Kaybeden kahveyi ısmarlar, şekerini de kendisi karıştırır. “Ben aslında yenilmedim, rüzgâr vardı” bahanesi geçersizdir. Rövanş hakkı saklıdır ama kahve borcu silinmez.</p><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
- '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider. Dikkat: bir karenin içinde gizli taş var. Küreğin taşa çarparsa taş kovaya uçar ve karın yarısı dökülür!</li>'+
+ '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider. Dikkat: 3 karenin içinde gizli taş var. Küreğin taşa çarparsa taş kovaya uçar ve kovadaki karın %30’u dökülür!</li>'+
  '<li><b>Top sayısı.</b> Kovan %30 dolarsa 1, %50 dolarsa 2, %80 dolarsa 3 kar topu yaparsın. Süre içinde %100’e çıkmak mümkün.</li>'+
  '<li><b>Yuvarla.</b> Her topun etrafına parmağınla tek hamlede bir daire çiz. Ne kadar düzgün çizersen top o kadar yuvarlak olur. Yuvarlak top dümdüz gider, yamuk top sallanır.</li>'+
  '<li><b>Fırlat.</b> Bas, geri çek, bırak. Kafa 35, vücut 20 can götürür.</li></ol>'+
@@ -218,7 +234,7 @@ function applyRound(m){if(m.fresh)resetGame();round=m.round;first=(round-1)%2;wa
  seq=online()?[['collect',me],['wait'],['throws'],['end']]:[['collect',first],['collect',1-first],['throws'],['end']];si=0;step()}
 function step(){const s=seq[si++];if(!s)return;const[k,i]=s;
  const head='<p class="sub">TUR '+round+' / '+ROUNDS+'</p>';
- if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Dikkat: bir karede gizli taş var, taşa çarparsan kovadaki karın yarısı dökülür! Kova %30 = 1 top · %50 = 2 top · %80 = 3 top. %100’e ulaşmak mümkün. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
+ if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Dikkat: 3 karede gizli taş var, taşa çarparsan kovadaki karın %30’u dökülür! Kova %30 = 1 top · %50 = 2 top · %80 = 3 top. %100’e ulaşmak mümkün. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
  else if(k==='wait'){if(P[0].balls&&P[1].balls)return step();G={phase:'wait'};dialog('<h2 class="blink">'+nm(1-me)+' hazırlanıyor…</h2><p class="sub">O da toplarını yapınca atışlar başlayacak.</p>')}
  else if(k==='throws'){const a=P[first].balls.length,b=P[1-first].balls.length,list=[];
   for(let n=0;n<3;n++){if(n<a)list.push(['throw',first]);if(n<b)list.push(['throw',1-first])}
@@ -247,7 +263,7 @@ const FC=8,FR=4,CW=36,CH=28,TARGET=500,FX=(VW-FC*CW)/2,FY=44;
 function startCollect(i){const cells=[];const total=TARGET;
  for(let k=0;k<FC*FR;k++){const depth=10+R()*70;
   cells.push({c:k%FC,r:Math.floor(k/FC),depth,dug:0,soil:false,dirt:0,sp:Array.from({length:3},()=>[2+Math.floor(R()*(CW-6)),2+Math.floor(R()*(CH-6))])})}
- const rk=[];while(rk.length<1){const q=Math.floor(R()*cells.length);if(!rk.includes(q))rk.push(q)}rk.forEach(q=>{const c=cells[q];c.rock=Math.max(4,c.depth*rnd(.15,.85))});
+ const rk=[];while(rk.length<3){const q=Math.floor(R()*cells.length);if(!rk.includes(q))rk.push(q)}rk.forEach(q=>{const c=cells[q];c.rock=Math.max(4,c.depth*rnd(.15,.85))});
  pops=[];G={phase:'collect',p:i,t:CT,cells,total,dig:null,amt:0,cool:0,crunch:0}}
 const cellAt=(x,y)=>{const c=Math.floor((x-FX)/CW),r=Math.floor((y-FY)/CH);return c>=0&&c<FC&&r>=0&&r<FR?G.cells[r*FC+c]:null};
 const cxy=c=>[FX+c.c*CW+CW/2,FY+c.r*CH+CH/2-1];
@@ -262,8 +278,8 @@ function rockHit(){const c=G.dig.c;G.dig=null;G.cool=.6;c.soil=true;c.stone=true
  for(let k=0;k<8;k++)parts.push({x:x+rnd(-4,4),y,vx:rnd(-50,50),vy:rnd(-90,-40),s:2,col:R()<.5?'D':'G',life:.8,g:280});
  noise(.2,700,.4);beep(330,.08,.06,660)}
 const BKX=160,BKY=9,BKH=29;
-function rockImpact(){const g=G;g.fly=null;const lost=g.amt/2;g.amt-=lost;g.bshake=1;
- pops.push({x:BKX,y:BKY+BKH+8,t:0,txt:'Kovanın yarısı döküldü! −'+Math.round(lost)+' cm',col:'o',sz:8});
+function rockImpact(){const g=G;g.fly=null;const lost=g.amt*.3;g.amt-=lost;g.bshake=1;
+ pops.push({x:BKX,y:BKY+BKH+8,t:0,txt:'Kovadan %30 döküldü! −'+Math.round(lost)+' cm',col:'o',sz:8});
  for(let k=0;k<22;k++){const sgn=R()<.5?-1:1;parts.push({x:BKX+sgn*rnd(8,16),y:BKY+rnd(0,6),vx:sgn*rnd(30,90),vy:rnd(-80,-20),s:R()<.5?1:2,col:'w',life:1.1,g:260})}
  parts.push({x:BKX+6,y:BKY+2,vx:50,vy:-60,s:4,col:'D',life:1.4,g:320});
  noise(.35,500,.6);beep(180,.15,.08,90);setTimeout(()=>beep(120,.3,.07,50),140);shake=5}
@@ -437,6 +453,7 @@ function drawIdle(){px(-OX,GY,BW,BH,'w');for(let x=-OX;x<BW;x+=4)px(x,GY+((x>>2)
 
 const tEl=$('taunt');SAYS.forEach((t,k)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();au();if(sayCd>0||G.phase!=='throw')return;const who=online()?me:1-G.p;say(who,k);sayCd=1.5;if(online())send({t:'say',k})};tEl.appendChild(b)});
 let tLast='';function tauntUI(){const who=online()?me:1-(G.p|0),show=G.phase==='throw'&&ov.hidden&&(!online()||G.p!==me);const key=show+'|'+who+'|'+(sayCd>0);if(key===tLast)return;tLast=key;tEl.hidden=!show;if(show){$('tname').textContent=online()?'Laf at:':P[who].name+' laf atsın:';tEl.querySelectorAll('button').forEach(b=>b.disabled=sayCd>0)}}
+$('mus').onclick=e=>{e.stopPropagation();au();musSet(!musOn)};musSet(musOn);document.addEventListener('pointerdown',()=>au(),{once:true});
 /* ---------- döngü ---------- */
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
