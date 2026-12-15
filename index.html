@@ -159,7 +159,7 @@ const mine=i=>!online()||i===me;
 const saved=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const pick=a=>a[Math.floor(R()*a.length)];
-const SAYS=['Aaa bak kuş!','Ne kadar şerbetli bir hava','Şanslıysan vursana','Telaş saati'];let bubbles=[null,null],sayCd=0,bird=null,lastSay=-1;
+const SAYS=['Aaa bak kuş!','Ne kadar şerbetli bir hava','Şanslıysan vursana','Telaş saati','Kedi ne kadar şerbetli dimi'];let bubbles=[null,null],sayCd=0,bird=null,cat=null,tremor=0,lastSay=-1;
 const ballsFor=p=>p>=.8?3:p>=.5?2:p>=.3?1:0;
 const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').join('')+'</div>';
 
@@ -385,7 +385,13 @@ const HS=1/240,KV=5.7,VMAX=340,GRAV=288,WIND=48;
 const SPR=["....ww......","...dccd.....","..dccccd....",".dccccccd...",".wwwwwwwww..",".SSSSSSSSSS.",".SSSSSkSkS..",".SSpSSSSSpS.","..SSSSkkSS..","...wwwwww...","..cwwcwwcc..",".ccccccccc..","cccccdccccc.","cccccdccccc.","wcccccdcccw.",".ccccdcccc..",".cccccccc...","..nn..nn....","..nn..nn....",".kkk.kkk...."];
 const SPRU=SPR.map(r=>r.split(''));SPRU[14][10]='.';SPRU[9][11]='c';SPRU[8][11]='c';SPRU[7][11]='w';SPRU[10][10]='c';
 const SPRI=SPR.map(r=>r.split(''));
-function say(i,k){bubbles[i]={txt:SAYS[k],t:2.6};beep(660,.05,.04,990);if(k===0){bird={t:0,dir:i===0?1:-1};setTimeout(()=>{beep(1760,.06,.025,2200);setTimeout(()=>beep(1980,.05,.02,2400),90)},300)}}
+function say(i,k){bubbles[i]={txt:SAYS[k],t:2.6};beep(660,.05,.04,990);if(k===3){tremor=1.2;noise(.6,180,.12)}if(k===4){cat={t:0};setTimeout(()=>{beep(740,.08,.03,1100);setTimeout(()=>beep(990,.18,.03,620),110)},900)}if(k===0){bird={t:0,dir:i===0?1:-1};setTimeout(()=>{beep(1760,.06,.025,2200);setTimeout(()=>beep(1980,.05,.02,2400),90)},300)}}
+function drawCat(dt){if(!cat)return;cat.t+=dt;const t=cat.t,wt=GY-wall.h,L0=-OX-12;let x,y,pose='run';
+ if(t<1.2){x=L0+(146-L0)*(t/1.2);y=GY}else if(t<1.6){const u=(t-1.2)/.4;x=146+12*u;y=GY+(wt-GY)*u-Math.sin(u*Math.PI)*14;pose='jump'}else if(t<2.8){x=158;y=wt;pose='sit'}else if(t<3.2){const u=(t-2.8)/.4;x=158+18*u;y=wt+(GY-wt)*u-Math.sin(u*Math.PI)*10;pose='jump'}else if(t<4.4){x=176+(VW+OX+14-176)*((t-3.2)/1.2);y=GY}else{cat=null;return}
+ x=Math.round(x);y=Math.round(y);const leg=((clock*12)|0)%2;
+ if(pose==='sit'){px(x-3,y-7,6,7,'o');px(x-2,y-10,5,4,'o');px(x-2,y-11,1,1,'o');px(x+2,y-11,1,1,'o');px(x-1,y-9,1,1,'k');px(x+1,y-9,1,1,'k');px(x-3,y-5,6,1,'B');px(x-3,y-3,6,1,'B');const tf=Math.round(Math.sin(clock*6)*2);px(x-5,y-2+tf,2,1,'o');px(x-6,y-3+tf,1,2,'o')}
+ else{px(x-4,y-5,8,3,'o');px(x+3,y-8,4,4,'o');px(x+3,y-9,1,1,'o');px(x+6,y-9,1,1,'o');px(x+5,y-7,1,1,'k');px(x-2,y-5,1,3,'B');px(x+1,y-5,1,3,'B');px(x-6,y-7,2,1,'o');px(x-7,y-8,1,2,'o');
+  if(pose==='jump'){px(x-4,y-2,2,1,'o');px(x+3,y-2,2,1,'o')}else{px(x-4+leg,y-2,1,2,'o');px(x-1-leg,y-2,1,2,'o');px(x+2+leg,y-2,1,2,'o');px(x+4-leg,y-2,1,2,'o')}}}
 function drawBird(dt){if(!bird)return;bird.t+=dt/3.2;if(bird.t>=1){bird=null;return}const x=bird.dir>0?-OX-10+(VW+2*OX+20)*bird.t:VW+OX+10-(VW+2*OX+20)*bird.t,y=Math.round(64+Math.sin(bird.t*12)*4),up=((clock*8)|0)%2;
  const d=bird.dir,q=(dx,dy,w,h,c)=>px(d>0?x+dx:x-dx-w+1,y+dy,w,h,c);q(-5,-1,11,5,'k');q(-4,0,9,3,'w');q(4,-3,4,4,'k');q(5,-2,2,2,'w');q(7,-1,2,1,'y');q(-7,0,3,1,'k');
  if(up){q(-3,-7,6,6,'k');q(-2,-6,4,5,'G');q(-1,-8,2,2,'k')}else{q(-3,3,6,5,'k');q(-2,3,4,4,'G')}}
@@ -429,7 +435,7 @@ function drawThrow(){const g=G;
  px(-OX,GY,BW,BH,'w');for(let x=-OX;x<BW;x+=4)px(x,GY+((x>>2)&1),2,1,'G');px(-OX,GY+10,BW,1,'G');
  const wl=160-wall.w/2,wt=GY-wall.h;px(wl-1,wt-1,wall.w+2,wall.h+1,'k');
  for(let y=GY-6,row=0;y>wt-6;y-=6,row++){for(let x=wl-(row%2?5:0);x<wl+wall.w;x+=10){const x0=Math.max(x,wl),x1=Math.min(x+10,wl+wall.w),y0=Math.max(y,wt);px(x0,y0,x1-x0,y+6-y0,'w');px(x0,y+5,x1-x0,1,'G');px(x1-1,y0,1,y+6-y0,'G')}}
- P.forEach((p,i)=>drawGuy(i,i===g.p&&!g.ball&&!g.res));drawBubbles();drawBird(fdt);
+ P.forEach((p,i)=>drawGuy(i,i===g.p&&!g.ball&&!g.res));drawCat(fdt);drawBubbles();drawBird(fdt);
  if(!g.ball&&!g.res){const[hx,hy]=hand(g.p);px(hx-1+P[g.p].dir,hy-7,3,3,'w');px(hx+P[g.p].dir+1,hy-5,1,1,'G')}
  if(g.aim&&!g.ball){const[vx,vy]=pull(g.aim),[hx,hy]=hand(g.p);let x=hx,y=hy,ux=vx,uy=vy;
   if(mine(g.p)){for(let k=1;k<=10;k++){const h=.05;for(let s=0;s<5;s++){ux+=g.wind*WIND*h/5;uy+=GRAV*h/5;x+=ux*h/5;y+=uy*h/5}if(k%1===0)px(x-1,y-1,2,2,k<5?'w':'G')}
@@ -474,7 +480,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);fdt=dt;last=now;clock
  if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);
  P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online());
  bx.setTransform(1,0,0,1,0,0);bx.drawImage(bg,0,0);
- let sx=0,sy=0;if(shake>0){shake=Math.max(0,shake-dt*15);sx=Math.round(rnd(-shake,shake));sy=Math.round(rnd(-shake,shake))}
+ let sx=0,sy=0;if(tremor>0){tremor=Math.max(0,tremor-dt);if(((clock*30)|0)%2){sx=Math.round(rnd(-1,1));sy=Math.round(rnd(-1,1))}}if(shake>0){shake=Math.max(0,shake-dt*15);sx=Math.round(rnd(-shake,shake));sy=Math.round(rnd(-shake,shake))}
  bx.setTransform(1,0,0,1,OX+sx,OY+sy);aurora();
  if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else drawIdle();
  fx(dt);bx.setTransform(1,0,0,1,0,0);snowfall(dt);
