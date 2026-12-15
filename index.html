@@ -135,7 +135,7 @@ const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;
  card.innerHTML='<h1>KAR TOPU DÜELLOSU</h1><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
  '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider.</li>'+
- '<li><b>Top sayısı.</b> Alandaki karın %30’unu toplarsan 1, %50’sini 2, %80’ini 3 kar topu yaparsın.</li>'+
+ '<li><b>Top sayısı.</b> Kovan %30 dolarsa 1, %50 dolarsa 2, %80 dolarsa 3 kar topu yaparsın. Süre içinde %100’e çıkmak mümkün.</li>'+
  '<li><b>Yuvarla.</b> Her topun kenarını kesikli çizgiye it. Yuvarlak top dümdüz gider, yamuk top sallanır.</li>'+
  '<li><b>Fırlat.</b> Bas, geri çek, bırak. Kafa 35, vücut 20 can götürür.</li></ol>'+
  '<div class="btns"><button id="bOn">İki bilgisayardan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
@@ -209,7 +209,7 @@ function applyRound(m){if(m.fresh)resetGame();round=m.round;first=(round-1)%2;wa
  seq=online()?[['collect',me],['wait'],['throws'],['end']]:[['collect',first],['collect',1-first],['throws'],['end']];si=0;step()}
 function step(){const s=seq[si++];if(!s)return;const[k,i]=s;
  const head='<p class="sub">TUR '+round+' / '+ROUNDS+'</p>';
- if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Alandaki karın %30’u = 1 top · %50’si = 2 top · %80’i = 3 top. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
+ if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Kova %30 = 1 top · %50 = 2 top · %80 = 3 top. %100’e ulaşmak mümkün. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
  else if(k==='wait'){if(P[0].balls&&P[1].balls)return step();G={phase:'wait'};dialog('<h2 class="blink">'+nm(1-me)+' hazırlanıyor…</h2><p class="sub">O da toplarını yapınca atışlar başlayacak.</p>')}
  else if(k==='throws'){const a=P[first].balls.length,b=P[1-first].balls.length,list=[];
   for(let n=0;n<3;n++){if(n<a)list.push(['throw',first]);if(n<b)list.push(['throw',1-first])}
@@ -234,10 +234,10 @@ function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[fa
 
 /* ---------- 1. aşama: kar toplama (yukarıdan) ---------- */
 const SPD=50,WARN=22,warnK=rem=>rem<WARN?cl(1-rem/WARN):0;
-const FC=6,FR=3,CW=48,CH=38,FX=(VW-FC*CW)/2,FY=44;
-function startCollect(i){const cells=[];let total=0;
- for(let k=0;k<FC*FR;k++){const depth=10+R()*70;total+=depth;
-  cells.push({c:k%FC,r:Math.floor(k/FC),depth,dug:0,soil:false,dirt:0,sp:Array.from({length:3},()=>[2+Math.floor(R()*42),2+Math.floor(R()*32)])})}
+const FC=8,FR=4,CW=36,CH=28,TARGET=500,FX=(VW-FC*CW)/2,FY=44;
+function startCollect(i){const cells=[];const total=TARGET;
+ for(let k=0;k<FC*FR;k++){const depth=10+R()*70;
+  cells.push({c:k%FC,r:Math.floor(k/FC),depth,dug:0,soil:false,dirt:0,sp:Array.from({length:3},()=>[2+Math.floor(R()*(CW-6)),2+Math.floor(R()*(CH-6))])})}
  pops=[];G={phase:'collect',p:i,t:CT,cells,total,dig:null,amt:0,cool:0,crunch:0}}
 const cellAt=(x,y)=>{const c=Math.floor((x-FX)/CW),r=Math.floor((y-FY)/CH);return c>=0&&c<FC&&r>=0&&r<FR?G.cells[r*FC+c]:null};
 const cxy=c=>[FX+c.c*CW+CW/2,FY+c.r*CH+CH/2-1];
@@ -253,10 +253,10 @@ function digFail(){const d=G.dig,c=d.c;G.dig=null;G.cool=.3;c.soil=true;c.dirt=1
  noise(.25,600,.45);beep(160,.25,.06,70);shake=3}
 function updCollect(dt){G.t-=dt;G.cool-=dt;G.cells.forEach(c=>c.dirt=Math.max(0,c.dirt-dt*.8));
  const d=G.dig;if(d){d.t+=dt;if(d.t>.1){d.d+=SPD*dt;G.crunch-=dt;const k=warnK(d.c.depth-d.c.dug-d.d);if(G.crunch<=0){if(k>0){G.crunch=.16-.1*k;beep(500+700*k,.04,.05)}else{G.crunch=.08;noise(.04,2200,.1)}}}if(d.c.dug+d.d>=d.c.depth)digFail()}
- if(G.t<=0){if(G.dig)digEnd();const i=G.p,pc=G.amt/G.total,n=ballsFor(pc);G={phase:'idle'};
+ if(G.t<=0){if(G.dig)digEnd();const i=G.p,pc=Math.min(1,G.amt/G.total),n=ballsFor(pc);G={phase:'idle'};pops=[];
   const msg=n?'<p><b>Şimdi '+n+' topu tek tek yuvarla.</b> Topun kenarını kesikli çizgiye doğru it ya da çek. Her top için '+ST+' saniyen var.</p>':'<p>%30’a ulaşamadın, bu tur kar topun yok. Bir dahaki tura!</p>';
   jingle(n?[523,659,784]:[392,330,262]);
-  dialog('<h2>'+sq(i)+'Süre bitti!</h2><div class="big">%'+Math.round(pc*100)+'</div><p class="sub">alandaki karın bu kadarını topladın</p>'+ballIcons(n)+msg,n?'Toplara geç':'Devam',()=>{if(n)startShape(i,n,[]);else finishBalls(i,[])})}}
+  dialog('<h2>'+sq(i)+'Süre bitti!</h2><div class="big">%'+Math.round(pc*100)+'</div><p class="sub">kova doluluğu</p>'+ballIcons(n)+msg,n?'Toplara geç':'Devam',()=>{if(n)startShape(i,n,[]);else finishBalls(i,[])})}}
 function drawCollect(){const g=G;
  px(-OX,36,BW,BH,'w');for(let x=-OX;x<BW;x+=3)px(x,36,1,1,'G');
  px(FX-3,FY-3,FC*CW+6,FR*CH+6,'G');
@@ -264,7 +264,7 @@ function drawCollect(){const g=G;
   px(x+1,y+1,CW-2,CH-2,'w');px(x+1,y+CH-3,CW-2,2,'G');px(x+CW-3,y+1,2,CH-2,'G');
   c.sp.forEach(([a,b],k)=>{if(((clock*2+k+c.c)|0)%3)px(x+a,y+b,1,1,'c')});
   const active=g.dig&&g.dig.c===c,dd=c.dug+(active?g.dig.d:0);
-  if(dd>0||c.soil){const hw=Math.round(8+Math.min(26,dd*.33)),hh=Math.round(hw*.7);
+  if(dd>0||c.soil){const hw=Math.round(6+Math.min(20,dd*.25)),hh=Math.round(hw*.7);
    const col=c.soil?'B':dd<20?'G':dd<45?'D':'d';
    px(cx-hw/2-1,cy-hh/2-1,hw+2,hh+2,'G');px(cx-hw/2,cy-hh/2,hw,hh,col);px(cx-hw/2,cy-hh/2,hw,1,c.soil?'k':'D');
    const wk=active?warnK(c.depth-dd):0;if(wk>0&&!c.soil){const n=Math.round(wk*12);for(let q=0;q<n;q++){const a=q*2.399,rr=(q%5+1)/6;px(cx+Math.cos(a)*hw*.45*rr,cy+Math.sin(a)*hh*.45*rr,1+(wk>.6?1:0),1,q%2?'B':'L')}}
@@ -275,7 +275,7 @@ function drawCollect(){const g=G;
    px(sx,sy-10,2,14,'L');px(sx-2,sy-11,6,2,'B');px(sx-3,sy+4,8,6,'G');px(sx-2,sy+10,6,1,'G');px(sx-3,sy+4,8,1,'w');
    T(Math.round(dd)+' cm',cx,y-1,8,k>0?'o':P[g.p].ui);if(k>0)T('SERT!',cx,y+CH-6,6+k*2,'o')}});
  // kova çubuğu
- const pc=g.amt/g.total,bw=150,bx0=Math.round(VW/2-bw/2),by=26;
+ const pc=Math.min(1,g.amt/g.total),bw=150,bx0=Math.round(VW/2-bw/2),by=26;
  px(bx0-1,by-1,bw+2,7,'k');px(bx0,by,Math.round(bw*cl(pc)),5,'w');
  [[.3,1],[.5,2],[.8,3]].forEach(([t,n])=>{const x=bx0+Math.round(bw*t);px(x,by-2,1,9,pc>=t?'y':'D');for(let k=0;k<n;k++)px(x-n*2+k*4+1,by+8,3,3,pc>=t?'w':'D')});
  T('%'+Math.round(pc*100)+' · '+ballsFor(pc)+' top',VW/2,16,8,'w');
