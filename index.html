@@ -159,7 +159,7 @@ const mine=i=>!online()||i===me;
 const saved=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const pick=a=>a[Math.floor(R()*a.length)];
-const SAYS=['Aaa bak kuş!','Ne kadar şerbetli bir hava','Şanslıysan vursana','Telaş saati','Kedi ne kadar şerbetli dimi','Benim duvarlarım var'];let wallUp=null;const WH=()=>{if(!wallUp)return wall.h;const t=wallUp.t,e=t<.25?t/.25:t<.95?1:t<1.35?1-(t-.95)/.4:0;return Math.round(wall.h+42*e)};let bubbles=[null,null],sayCd=0,bird=null,cat=null,tremor=0,lastSay=-1;
+const SAYS=['Aaa bak kuş!','Ne kadar şerbetli bir hava','Şanslıysan vursana','Telaş saati','Kedi ne kadar şerbetli dimi','Benim duvarlarım var'];let wallUp=null,gust=null;const GE=()=>{if(!gust)return 0;const t=gust.t;return t<.35?t/.35:t<1.25?1:t<2.2?1-(t-1.25)/.95:0};const GW=()=>(G&&G.wind||0)+GE()*2*(gust?gust.dir:0);const WH=()=>{if(!wallUp)return wall.h;const t=wallUp.t,e=t<.25?t/.25:t<.95?1:t<1.35?1-(t-.95)/.4:0;return Math.round(wall.h+42*e)};let bubbles=[null,null],sayCd=0,bird=null,cat=null,tremor=0,lastSay=-1;
 const ballsFor=p=>p>=.8?3:p>=.5?2:p>=.3?1:0;
 const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').join('')+'</div>';
 
@@ -385,7 +385,7 @@ const HS=1/240,KV=5.7,VMAX=340,GRAV=288,WIND=48;
 const SPR=["....ww......","...dccd.....","..dccccd....",".dccccccd...",".wwwwwwwww..",".SSSSSSSSSS.",".SSSSSkSkS..",".SSpSSSSSpS.","..SSSSkkSS..","...wwwwww...","..cwwcwwcc..",".ccccccccc..","cccccdccccc.","cccccdccccc.","wcccccdcccw.",".ccccdcccc..",".cccccccc...","..nn..nn....","..nn..nn....",".kkk.kkk...."];
 const SPRU=SPR.map(r=>r.split(''));SPRU[14][10]='.';SPRU[9][11]='c';SPRU[8][11]='c';SPRU[7][11]='w';SPRU[10][10]='c';
 const SPRI=SPR.map(r=>r.split(''));
-function say(i,k){bubbles[i]={txt:SAYS[k],t:2.6};beep(660,.05,.04,990);if(k===3){tremor=1.2;noise(.6,180,.12)}if(k===5){wallUp={t:0};noise(.3,260,.25);beep(110,.25,.05,220);setTimeout(()=>noise(.25,220,.18),950)}if(k===4){cat={t:0};setTimeout(()=>{beep(740,.08,.03,1100);setTimeout(()=>beep(990,.18,.03,620),110)},900)}if(k===0){bird={t:0,dir:i===0?1:-1};setTimeout(()=>{beep(1760,.06,.025,2200);setTimeout(()=>beep(1980,.05,.02,2400),90)},300)}}
+function say(i,k){bubbles[i]={txt:SAYS[k],t:2.6};beep(660,.05,.04,990);if(k===1){gust={t:0,dir:G.p!=null?-P[G.p].dir:(i===0?1:-1)};noise(1.4,500,.16);setTimeout(()=>noise(.9,380,.1),500)}if(k===3){tremor=1.2;noise(.6,180,.12)}if(k===5){wallUp={t:0};noise(.3,260,.25);beep(110,.25,.05,220);setTimeout(()=>noise(.25,220,.18),950)}if(k===4){cat={t:0};setTimeout(()=>{beep(740,.08,.03,1100);setTimeout(()=>beep(990,.18,.03,620),110)},900)}if(k===0){bird={t:0,dir:i===0?1:-1};setTimeout(()=>{beep(1760,.06,.025,2200);setTimeout(()=>beep(1980,.05,.02,2400),90)},300)}}
 function drawCat(dt){if(!cat)return;cat.t+=dt;const t=cat.t,wt=GY-WH(),L0=-OX-12;let x,y,pose='run';
  if(t<1.2){x=L0+(146-L0)*(t/1.2);y=GY}else if(t<1.6){const u=(t-1.2)/.4;x=146+12*u;y=GY+(wt-GY)*u-Math.sin(u*Math.PI)*14;pose='jump'}else if(t<2.8){x=158;y=wt;pose='sit'}else if(t<3.2){const u=(t-2.8)/.4;x=158+18*u;y=wt+(GY-wt)*u-Math.sin(u*Math.PI)*10;pose='jump'}else if(t<4.4){x=176+(VW+OX+14-176)*((t-3.2)/1.2);y=GY}else{cat=null;return}
  x=Math.round(x);y=Math.round(y);const leg=((clock*12)|0)%2;
@@ -426,7 +426,7 @@ function updThrow(dt){const g=G;
  if(online()&&g.aim&&mine(g.p)&&!g.ball){g.aimSent-=dt;if(g.aimSent<=0){g.aimSent=.06;send({t:'aim',a:g.aim})}}
  const b=g.ball;if(!b)return;const auth=mine(g.p);
  if(!b.stop){g.acc+=dt;while(g.acc>=HS){g.acc-=HS;b.t+=HS;
-  const A=(1-g.rd)*420;b.vx+=(g.wind*WIND+A*Math.sin(b.t*10+b.ph))*HS;b.vy+=(GRAV+A*Math.cos(b.t*8+b.ph))*HS;b.x+=b.vx*HS;b.y+=b.vy*HS;
+  const A=(1-g.rd)*420;b.vx+=(GW()*WIND+A*Math.sin(b.t*10+b.ph))*HS;b.vy+=(GRAV+A*Math.cos(b.t*8+b.ph))*HS;b.x+=b.vx*HS;b.y+=b.vy*HS;
   const k=collide(b);if(k){if(auth){const d=k==='head'?HEAD:k==='hit'?BODY:0;if(online())send({t:'res',kind:k,x:b.x,y:b.y,d});return outcome(k,b.x,b.y,d)}b.stop=true;break}}
   b.trail.push([b.x,b.y]);if(b.trail.length>10)b.trail.shift()}
  if(!auth&&g.pend&&(b.stop||b.t>3)){const m=g.pend;g.pend=null;outcome(String(m.kind),+m.x,+m.y,+m.d|0)}}
@@ -438,13 +438,13 @@ function drawThrow(){const g=G;
  P.forEach((p,i)=>drawGuy(i,i===g.p&&!g.ball&&!g.res));drawCat(fdt);drawBubbles();drawBird(fdt);
  if(!g.ball&&!g.res){const[hx,hy]=hand(g.p);px(hx-1+P[g.p].dir,hy-7,3,3,'w');px(hx+P[g.p].dir+1,hy-5,1,1,'G')}
  if(g.aim&&!g.ball){const[vx,vy]=pull(g.aim),[hx,hy]=hand(g.p);let x=hx,y=hy,ux=vx,uy=vy;
-  if(mine(g.p)){for(let k=1;k<=10;k++){const h=.05;for(let s=0;s<5;s++){ux+=g.wind*WIND*h/5;uy+=GRAV*h/5;x+=ux*h/5;y+=uy*h/5}if(k%1===0)px(x-1,y-1,2,2,k<5?'w':'G')}
+  if(mine(g.p)){for(let k=1;k<=10;k++){const h=.05;for(let s=0;s<5;s++){ux+=GW()*WIND*h/5;uy+=GRAV*h/5;x+=ux*h/5;y+=uy*h/5}if(k%1===0)px(x-1,y-1,2,2,k<5?'w':'G')}
    const n=8;for(let k=0;k<=n;k++)if(k%2===0)px(g.aim.sx+(g.aim.x-g.aim.sx)*k/n,g.aim.sy+(g.aim.y-g.aim.sy)*k/n,1,1,'y')}
   T('GÜÇ %'+Math.round(Math.hypot(vx,vy)/VMAX*100),hx+P[g.p].dir*4,hy-24,7,'w')}
  const b=g.ball;if(b&&!b.stop){b.trail.forEach((t,k)=>{if(k%2===0)px(t[0],t[1],1,1,'G')});px(b.x-1,b.y-1,3,3,'w');px(b.x+1,b.y+1,1,1,'G')}
  if(g.res)T(g.res.txt,160,62,14,g.res.col);
  // rüzgâr
- const len=Math.round(Math.abs(g.wind)*22),dir=Math.sign(g.wind)||1,wy=36;T('RÜZGÂR',160,26,6,'G');
+ const ew=GW(),len=Math.min(70,Math.round(Math.abs(ew)*22)),dir=Math.sign(ew)||1,wy=36;if(gust){const e=GE();for(let k=0;k<14;k++){const sp=(k*37%11+8)*14,yy=30+(k*53%100),ll=6+(k%4)*3,xx=((gust.dir>0?1:-1)*sp*gust.t+k*61)%360;const X=(xx+360)%360-20;if(R()<e)px(X,yy,ll,1,k%3?'w':'G')}}T('RÜZGÂR',160,26,6,'G');
  if(len>1){for(let k=0;k<len;k++)px(160-dir*len/2+dir*k,wy,1,2,'w');const tx=160+dir*len/2;px(tx-dir*2,wy-2,1,6,'w');px(tx-dir*3,wy-3,1,8,'w')}else T('yok',160,wy+1,6,'w');
  hpBars();
  const turn=online()?(g.p===me?'SIRA SENDE!':P[g.p].name+' nişan alıyor'):'SIRA: '+P[g.p].name;
@@ -478,7 +478,7 @@ $('exYes').onclick=()=>{exO.hidden=true;if(online()){send({t:'bye'});setTimeout(
 let last=performance.now(),fdt=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);fdt=dt;last=now;clock+=dt;
  if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);
- P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online());
+ P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online());
  bx.setTransform(1,0,0,1,0,0);bx.drawImage(bg,0,0);
  let sx=0,sy=0;if(tremor>0){tremor=Math.max(0,tremor-dt);if(((clock*30)|0)%2){sx=Math.round(rnd(-1,1));sy=Math.round(rnd(-1,1))}}if(shake>0){shake=Math.max(0,shake-dt*15);sx=Math.round(rnd(-shake,shake));sy=Math.round(rnd(-shake,shake))}
  bx.setTransform(1,0,0,1,OX+sx,OY+sy);aurora();
