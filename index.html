@@ -743,7 +743,7 @@ function giftPanel(){const gf={wrap:'r',rib:'y',paper:'ayi',by:online()?me:0};co
 /* girdi */
 function ornAt(x,y){for(let i=T3.orn.length-1;i>=0;i--){const o=T3.orn[i],r=(o.s||1)===2?12:6;if(Math.abs(x-o.x)<=r&&Math.abs(y-o.y)<=r)return o}return null}
 function treeDown(e,x,y){const g=G;if(g.fin||!tpan.hidden)return;g.ptr[e.pointerId]={x,y,t:clock,lp:null};
- if(g.tool==='place'){const p=g.pend;if(p.s===2?y>FLOOR+16:!inTree(x,y,3)){g.ban={txt:p.s===2?'Odada bir yere koy':'Ağacın üstüne koy',t:1.2};return}doOp(['orn',{id:nid(),by:online()?me:0,sh:p.sh,b:p.b,px:p.px,glow:p.glow,sv:p.sv,s:p.s||1,x:Math.round(x),y:Math.round(y),note:p.note}]);g.pend=null;g.ghost=null;g.tool='hand';toolUI();return}
+ if(g.tool==='place'){const p=g.pend;if(p.s===2?y>FLOOR+16:!inTree(x,y,3)){g.ban={txt:p.s===2?'Odada bir yere koy':'Ağacın üstüne koy',t:1.2};return}doOp(['orn',{id:nid(),by:online()?me:0,sh:p.sh,b:p.b,px:p.px,glow:p.glow,sv:p.sv,fx:p.fx,s:p.s||1,x:Math.round(x),y:Math.round(p.fx==='ayakli'?Math.max(y,FLOOR+3):y),note:p.note}]);g.pend=null;g.ghost=null;g.tool='hand';toolUI();return}
  if(g.tool==='light'||g.tool==='rlight'){const room=g.tool==='rlight'?1:0;g.draw={id:nid(),by:online()?me:'L',c:LCOLS[g.lcol],st:g.lst||'mini',pts:[],pid:e.pointerId,room};const mp=room?(litOk(x,y,1)?[Math.round(x),Math.round(y),1]:null):wrapPt(x,y);if(mp)g.draw.pts.push(mp);else g.ban={txt:room?'Ev ışığı ağacın dışına':'Ağaç ışığı ağacın üstüne',t:1.2};return}
  if(g.tool==='star'){if(online()){g.hold[me]=1;doOp(['hold',1])}else g.hold=[Object.keys(g.ptr).length>=1?1:0,Object.keys(g.ptr).length>=2?1:0];return}
  const o=ornAt(x,y);if(o){g.ptr[e.pointerId].lp={o,t:clock};return}
@@ -842,22 +842,33 @@ const SV=[['sicak','Sıcak sarı','Duvarı altın gibi yıkar','o','y'],['beyaz'
 const DISC=[['r','p'],['o','y'],['l','g'],['c','w'],['v','p']];
 function spCol(sv){if(sv==='disko'){const k=(clock*.25)%DISC.length;return DISC[Math.floor(k)]}const v=SV.find(q=>q[0]===sv)||SV[0];return[v[3],v[4]]}
 const hsh=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-function spotPanel(){$('tpc').innerHTML='<h2>Spot ışık</h2><p class="sub" style="margin:2px 0 8px">Bir tür seç, sonra odada bir yere koy. Işık yukarı, duvara ve ağaca vurur.</p><div class="catg" id="sG"></div><div class="btns"><button id="sCan" class="ghost">Kapat</button></div>';tpan.hidden=false;$('sCan').onclick=()=>tpan.hidden=true;
+const SPV=['sicak','beyaz','pembe','yildiz'],SPF=[['zemin','Yer spotu','Yerde, yukarı bakar'],['ayakli','Ayaklı spot','Uzun ayaklı, köşeye'],['aplik','Duvar apliği','Duvara asılır']];
+function spotPanel(){const st=G.sps||(G.sps={fx:'zemin',sv:'sicak'});
+ $('tpc').innerHTML='<h2>Spot ışık</h2><p class="sub" style="margin:2px 0 6px">Önce gövdeyi, sonra ışığı seç.</p><div class="catg" id="sF"></div><div class="catg" id="sG"></div><div class="btns"><button id="sCan" class="ghost">Kapat</button><button id="sOk">Yerleştir</button></div>';tpan.hidden=false;$('sCan').onclick=()=>tpan.hidden=true;
  const hx=C;
- SV.forEach(([k,n,d,c1,c2])=>{const b=document.createElement('button');b.type='button';const sw=k==='disko'?'linear-gradient(90deg,#b13e53,#ffcd75,#a7f070,#73eff7,#5d275d)':'linear-gradient(0deg,'+(hx[c1]||'#888')+','+(hx[c2]||'#fff')+')';b.innerHTML='<i style="display:block;width:28px;height:22px;margin:0 auto 3px;clip-path:polygon(35% 100%,65% 100%,100% 0,0 0);background:'+sw+'"></i><b>'+n+'</b><span>'+d+'</span>';
-  b.onclick=()=>{au();G.pend={sh:'spot',b:'y',px:'',s:2,sv:k};G.tool='place';G.ban={txt:'Spotu odada bir yere koy',t:1.6};tpan.hidden=true;toolUI();beep(1046,.05,.03)};$('sG').appendChild(b)})}
-function drawSpotFix(x,y,a=1,sv){const c=spCol(sv);bx.globalAlpha=a;px(x-4,y-1,8,3,'k');px(x-3,y-4,6,4,'D');px(x-3,y-5,6,1,c[1]);px(x-1,y-3,2,1,'G');bx.globalAlpha=1}
+ SPF.forEach(([k,n,d])=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',st.fx===k);const ic=k==='zemin'?'<i style="display:block;width:16px;height:8px;margin:14px auto 3px;background:#566c86;border-top:3px solid #ffcd75"></i>':k==='ayakli'?'<i style="display:block;width:14px;height:22px;margin:0 auto 3px;background:linear-gradient(90deg,transparent 6px,#566c86 6px 8px,transparent 8px) 0 6px/14px 16px no-repeat,linear-gradient(#ffcd75 0 2px,#566c86 2px) 1px 0/12px 6px no-repeat"></i>':'<i style="display:block;width:12px;height:14px;margin:6px auto 5px;background:linear-gradient(#ffcd75 0 2px,#566c86 2px 6px,#a86b3c 6px)"></i>';
+  b.innerHTML=ic+'<b>'+n+'</b><span>'+d+'</span>';b.onclick=()=>{st.fx=k;spotPanel()};$('sF').appendChild(b)});
+ SV.filter(v=>SPV.includes(v[0])).forEach(([k,n,d,c1,c2])=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',st.sv===k);const sw='linear-gradient(0deg,'+hx[c1]+','+hx[c2]+')';b.innerHTML='<i style="display:block;width:28px;height:22px;margin:0 auto 3px;clip-path:polygon(35% 100%,65% 100%,100% 0,0 0);background:'+sw+'"></i><b>'+n+'</b><span>'+d+'</span>';
+  b.onclick=()=>{st.sv=k;spotPanel()};$('sG').appendChild(b)});
+ $('sOk').onclick=()=>{au();G.pend={sh:'spot',b:'y',px:'',s:2,sv:st.sv,fx:st.fx};G.tool='place';G.ban={txt:st.fx==='aplik'?'Apliği duvara as':'Spotu odada bir yere koy',t:1.6};tpan.hidden=true;toolUI();beep(1046,.05,.03)}}
+const spOY=o=>o.fx==='ayakli'?o.y-43:o.fx==='aplik'?o.y-7:o.y-5;
+function drawSpotFix(x,y,a=1,sv,fx){const c=spCol(sv);bx.globalAlpha=a;
+ if(fx==='ayakli'){px(x-5,y-1,10,2,'k');px(x-4,y-2,8,1,'D');px(x,y-38,1,36,'D');px(x-1,y-39,3,2,'k');px(x-3,y-42,7,4,'D');px(x-3,y-43,7,1,c[1]);px(x-2,y-41,1,2,'G')}
+ else if(fx==='aplik'){px(x-2,y-2,5,8,'L');px(x-2,y-2,5,1,'y');px(x-1,y+5,3,1,'B');px(x-4,y-6,9,4,'D');px(x-3,y-7,7,1,c[1]);px(x-4,y-3,9,1,'k');bx.globalAlpha=a*.35;px(x-3,y-2,7,1,c[1])}
+ else{px(x-4,y-1,8,3,'k');px(x-3,y-4,6,4,'D');px(x-3,y-5,6,1,c[1]);px(x-1,y-3,2,1,'G')}
+ bx.globalAlpha=1}
 function drawSpotCones(){T3.orn.forEach(o=>{if(o.sh!=='spot')return;const sv=o.sv||'sicak',[c1,c2]=spCol(sv),nar=sv==='dar',pat=sv==='yildiz'||sv==='kar';
  const fl=sv==='mum'?.72+.18*Math.sin(clock*9+o.x)+.1*Math.sin(clock*23+o.y):1,am=(nar?1.5:pat?.6:1)*fl,ka=nar?.15:.42,k0=nar?2:3;
- bx.globalCompositeOperation='lighter';const top=-OY,H=o.y-5-top,hwf=d=>Math.round(k0+d*ka);
- for(let y=o.y-5;y>=top;y--){const d=o.y-5-y,hw=hwf(d),a=.15*(1-d/260)*am;if(a<=0)break;bx.globalAlpha=a;px(o.x-hw,y,hw*2+1,1,c1);bx.globalAlpha=a*.6;px(o.x-Math.round(hw*.5),y,Math.round(hw*.5)*2+1,1,c2)}
+ bx.globalCompositeOperation='lighter';const top=-OY,oy=spOY(o),H=oy-top,hwf=d=>Math.round(k0+d*ka);
+ if(o.fx==='aplik'){for(let d=0;d<14;d++){const hw=Math.round(2+d*.35);bx.globalAlpha=.1*(1-d/14)*am;px(o.x-hw,o.y+5+d,hw*2+1,1,c1)}}
+ for(let y=oy;y>=top;y--){const d=oy-y,hw=hwf(d),a=.15*(1-d/260)*am;if(a<=0)break;bx.globalAlpha=a;px(o.x-hw,y,hw*2+1,1,c1);bx.globalAlpha=a*.6;px(o.x-Math.round(hw*.5),y,Math.round(hw*.5)*2+1,1,c2)}
  bx.globalAlpha=.18*am;const pw=nar?10:26;for(let dy=-10;dy<=10;dy++){const w=Math.round(pw*Math.sqrt(1-(dy/10)**2));px(o.x-w,top+12+dy,w*2,1,c2)}
  if(pat){const sd=(typeof o.id==='number'?o.id:String(o.id).split('').reduce((q,ch)=>q*31+ch.charCodeAt(0)|0,7))%997;
-  for(let j=0;j<26;j++){let d;if(sv==='kar'){d=H-((hsh(sd+j)*H+clock*(5+hsh(sd+j*3)*4))%H)}else d=hsh(sd+j)*H*.95+4;const y=Math.round(o.y-5-d),hw=hwf(d),x=Math.round(o.x+(hsh(sd+j*7)*2-1)*hw*.85),fade=Math.max(0,1-d/260);
+  for(let j=0;j<26;j++){let d;if(sv==='kar'){d=H-((hsh(sd+j)*H+clock*(5+hsh(sd+j*3)*4))%H)}else d=hsh(sd+j)*H*.95+4;const y=Math.round(oy-d),hw=hwf(d),x=Math.round(o.x+(hsh(sd+j*7)*2-1)*hw*.85),fade=Math.max(0,1-d/260);
    if(sv==='yildiz'){const tw=(Math.sin(clock*(1.5+hsh(j)*2)+j)+1)/2;bx.globalAlpha=(.35+.55*tw)*fade;px(x,y,1,1,'w');if(j%3===0){px(x-1,y,3,1,'w');px(x,y-1,1,3,'w')}else if(tw>.8){bx.globalAlpha=.4*fade;px(x-1,y,1,1,'w');px(x+1,y,1,1,'w')}}
    else{const xx=x+Math.round(Math.sin(clock*1.3+j)*1.5);bx.globalAlpha=.75*fade;px(xx,y,1,1,'w');if(j%2===0){bx.globalAlpha=.5*fade;px(xx-1,y,3,1,'w');px(xx,y-1,1,3,'w');bx.globalAlpha=.3*fade;px(xx-1,y-1,1,1,'w');px(xx+1,y+1,1,1,'w');px(xx+1,y-1,1,1,'w');px(xx-1,y+1,1,1,'w')}}}}
  bx.globalAlpha=1;bx.globalCompositeOperation='source-over'})}
-function drawRoomDecor(){T3.orn.forEach(o=>{if((o.s||1)!==2)return;if(o.sh==='spot'){drawSpotFix(o.x,o.y,1,o.sv);return}if(o.glow){const col=domCol(o);glowC(o.x,o.y,20,col,.1+Math.sin(clock*3+o.x*.3)*.03);glowC(o.x,o.y,12,col,.12)}
+function drawRoomDecor(){T3.orn.forEach(o=>{if((o.s||1)!==2)return;if(o.sh==='spot'){drawSpotFix(o.x,o.y,1,o.sv,o.fx);return}if(o.glow){const col=domCol(o);glowC(o.x,o.y,20,col,.1+Math.sin(clock*3+o.x*.3)*.03);glowC(o.x,o.y,12,col,.12)}
  const c=ornCanvas(o),k=c.width>20?1:2,W=c.width*k,bmp=o.bump?Math.round(Math.sin(o.bump*20)):0;bx.drawImage(c,Math.round(o.x-W/2),Math.round(o.y-W/2+bmp),W,W)})}
 function birdVisit(){G.vis={st:'in',t:0,x:-10,y:0,sing:0}}
 function drawVisitor(){const v=G.vis;if(!v)return;const ix=9,iy=15,bxp=ix+34,byp=iy+55;let x,y;
@@ -953,7 +964,7 @@ function drawTree(){const g=G,f=g.fin;
  drawCats(fdt);drawSpotCones();
  if(T3.star||(g.tool==='star'))drawStarTop(T3.star);
  if(g.tool==='star'&&!T3.star){const p=g.holdT/1.5;px(120,18,80,4,'k');px(121,19,Math.round(78*p),2,'y');[0,1].forEach(i=>T((g.hold[i]?'● ':'○ ')+P[i].name,i?178:142,26,7,g.hold[i]?P[i].ui:'G',i?'left':'right'))}
- if(g.tool==='place'&&g.ghost&&g.pend&&g.pend.sh==='spot'){drawSpotFix(g.ghost[0],g.ghost[1],.7,g.pend.sv)}else if(g.tool==='place'&&g.ghost&&g.pend){const gs=g.pend.s||1,gc=ornCanvas({id:'ghost',...g.pend}),gk=gc.width>20?1:gs,GW=gc.width*gk;bx.globalAlpha=(gs===2?g.ghost[1]<=FLOOR+16:inTree(g.ghost[0],g.ghost[1],3))?.75:.3;bx.drawImage(gc,Math.round(g.ghost[0]-GW/2),Math.round(g.ghost[1]-GW/2),GW,GW);bx.globalAlpha=1}
+ if(g.tool==='place'&&g.ghost&&g.pend&&g.pend.sh==='spot'){drawSpotFix(g.ghost[0],g.pend.fx==='ayakli'?Math.max(g.ghost[1],FLOOR+3):g.ghost[1],.7,g.pend.sv,g.pend.fx)}else if(g.tool==='place'&&g.ghost&&g.pend){const gs=g.pend.s||1,gc=ornCanvas({id:'ghost',...g.pend}),gk=gc.width>20?1:gs,GW=gc.width*gk;bx.globalAlpha=(gs===2?g.ghost[1]<=FLOOR+16:inTree(g.ghost[0],g.ghost[1],3))?.75:.3;bx.drawImage(gc,Math.round(g.ghost[0]-GW/2),Math.round(g.ghost[1]-GW/2),GW,GW);bx.globalAlpha=1}
  g.hearts.forEach(h=>{if(h.t>0)heartAt(h.x,h.y-h.t*10,'p',cl(1.4-h.t))});
  if(g.note){const o=g.note.o,txt=o.note||'(notsuz süs)';const w=Math.round(txt.length*3.3+8),x=cl(o.x-w/2,-OX+2,VW+OX-w-2),y=o.y-20;px(x,y,w,11,'k');px(x+1,y+1,w-2,9,'w');px(o.x-1,y+11,3,2,'w');T(txt,x+w/2,y+6,6,'k')}
  if(!f){T(T3.orn.length+' süs · '+T3.lit.length+' ışık',VW-6,8,6,'G','right');if(g.tool==='hand'&&!T3.orn.length&&g.ban.t<=0)T('Süs yap ile başlayın',58,118,7,'w')}
