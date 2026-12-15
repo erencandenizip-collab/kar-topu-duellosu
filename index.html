@@ -62,8 +62,8 @@ ol li::before{content:counter(s);position:absolute;left:8px;top:7px;width:24px;h
 #mus[aria-pressed=false] .on{display:none}#mus[aria-pressed=true] .off{display:none}
 #taunt{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 16px);align-items:center}
 #taunt[hidden]{display:none}
-#taunt span{font-weight:700;font-size:15px;color:var(--k)}
-#taunt button{font-size:15px;min-height:40px;padding:4px 12px;margin:0;background:var(--w);color:var(--k)}
+#taunt span{display:none}
+#taunt button{font-size:13px;min-height:34px;padding:2px 12px;margin:0;background:var(--r);color:var(--w);border-width:2px;box-shadow:2px 2px 0 var(--k)}
 #taunt button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
@@ -159,7 +159,7 @@ const mine=i=>!online()||i===me;
 const saved=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const pick=a=>a[Math.floor(R()*a.length)];
-const SAYS=['Aaa bak kuş!','Ne kadar şerbetli bir hava','Şanslıysan vursana'];let bubbles=[null,null],sayCd=0;
+const SAYS=['Aaa bak kuş!','Ne kadar şerbetli bir hava','Şanslıysan vursana','Telaş saati'];let bubbles=[null,null],sayCd=0,bird=null,lastSay=-1;
 const ballsFor=p=>p>=.8?3:p>=.5?2:p>=.3?1:0;
 const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').join('')+'</div>';
 
@@ -385,7 +385,10 @@ const HS=1/240,KV=5.7,VMAX=340,GRAV=288,WIND=48;
 const SPR=["....ww......","...dccd.....","..dccccd....",".dccccccd...",".wwwwwwwww..",".SSSSSSSSSS.",".SSSSSkSkS..",".SSpSSSSSpS.","..SSSSkkSS..","...wwwwww...","..cwwcwwcc..",".ccccccccc..","cccccdccccc.","cccccdccccc.","wcccccdcccw.",".ccccdcccc..",".cccccccc...","..nn..nn....","..nn..nn....",".kkk.kkk...."];
 const SPRU=SPR.map(r=>r.split(''));SPRU[14][10]='.';SPRU[9][11]='c';SPRU[8][11]='c';SPRU[7][11]='w';SPRU[10][10]='c';
 const SPRI=SPR.map(r=>r.split(''));
-function say(i,k){bubbles[i]={txt:SAYS[k],t:2.6};beep(660,.05,.04,990)}
+function say(i,k){bubbles[i]={txt:SAYS[k],t:2.6};beep(660,.05,.04,990);if(k===0){bird={t:0,dir:i===0?1:-1};setTimeout(()=>{beep(1760,.06,.025,2200);setTimeout(()=>beep(1980,.05,.02,2400),90)},300)}}
+function drawBird(dt){if(!bird)return;bird.t+=dt/3.2;if(bird.t>=1){bird=null;return}const x=bird.dir>0?-OX-10+(VW+2*OX+20)*bird.t:VW+OX+10-(VW+2*OX+20)*bird.t,y=Math.round(64+Math.sin(bird.t*12)*4),up=((clock*8)|0)%2;
+ const d=bird.dir,q=(dx,dy,w,h,c)=>px(d>0?x+dx:x-dx-w+1,y+dy,w,h,c);q(-5,-1,11,5,'k');q(-4,0,9,3,'w');q(4,-3,4,4,'k');q(5,-2,2,2,'w');q(7,-1,2,1,'y');q(-7,0,3,1,'k');
+ if(up){q(-3,-7,6,6,'k');q(-2,-6,4,5,'G');q(-1,-8,2,2,'k')}else{q(-3,3,6,5,'k');q(-2,3,4,4,'G')}}
 function drawBubbles(){bubbles.forEach((b,i)=>{if(!b)return;const p=P[i],w=Math.round(b.txt.length*3.6+10),x=cl(p.x-w/2,-OX+2,VW+OX-w-2),y=GY-46;
  px(x-1,y-1,w+2,14,'k');px(x,y,w,12,'w');const tx=cl(p.x,x+4,x+w-6);px(tx-2,y+12,5,2,'k');px(tx-1,y+12,3,1,'w');px(tx,y+14,1,2,'k');T(b.txt,x+w/2,y+6.5,7,'k')})}
 function drawGuy(i,raised){const p=P[i],d=p.dir,left=p.x-6,top=GY-20,spr=raised?SPRU:SPRI,downed=over&&p.hp<=0;
@@ -426,7 +429,7 @@ function drawThrow(){const g=G;
  px(-OX,GY,BW,BH,'w');for(let x=-OX;x<BW;x+=4)px(x,GY+((x>>2)&1),2,1,'G');px(-OX,GY+10,BW,1,'G');
  const wl=160-wall.w/2,wt=GY-wall.h;px(wl-1,wt-1,wall.w+2,wall.h+1,'k');
  for(let y=GY-6,row=0;y>wt-6;y-=6,row++){for(let x=wl-(row%2?5:0);x<wl+wall.w;x+=10){const x0=Math.max(x,wl),x1=Math.min(x+10,wl+wall.w),y0=Math.max(y,wt);px(x0,y0,x1-x0,y+6-y0,'w');px(x0,y+5,x1-x0,1,'G');px(x1-1,y0,1,y+6-y0,'G')}}
- P.forEach((p,i)=>drawGuy(i,i===g.p&&!g.ball&&!g.res));drawBubbles();
+ P.forEach((p,i)=>drawGuy(i,i===g.p&&!g.ball&&!g.res));drawBubbles();drawBird(fdt);
  if(!g.ball&&!g.res){const[hx,hy]=hand(g.p);px(hx-1+P[g.p].dir,hy-7,3,3,'w');px(hx+P[g.p].dir+1,hy-5,1,1,'G')}
  if(g.aim&&!g.ball){const[vx,vy]=pull(g.aim),[hx,hy]=hand(g.p);let x=hx,y=hy,ux=vx,uy=vy;
   if(mine(g.p)){for(let k=1;k<=10;k++){const h=.05;for(let s=0;s<5;s++){ux+=g.wind*WIND*h/5;uy+=GRAV*h/5;x+=ux*h/5;y+=uy*h/5}if(k%1===0)px(x-1,y-1,2,2,k<5?'w':'G')}
@@ -460,14 +463,14 @@ function fx(dt){pops=pops.filter(p=>(p.t+=dt)<1.2);parts=parts.filter(p=>(p.life
  pops.forEach(p=>T(p.txt,p.x,p.y-p.t*18,p.sz,p.col,'center',cl(1.2-p.t)))}
 function drawIdle(){px(-OX,GY,BW,BH,'w');for(let x=-OX;x<BW;x+=4)px(x,GY+((x>>2)&1),2,1,'G');P.forEach((p,i)=>drawGuy(i,false));if(round>0)hpBars()}
 
-const tEl=$('taunt');SAYS.forEach((t,k)=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();au();if(sayCd>0||G.phase!=='throw')return;const who=online()?me:1-G.p;say(who,k);sayCd=1.5;if(online())send({t:'say',k})};tEl.appendChild(b)});
+const tEl=$('taunt');{const b=document.createElement('button');b.id='sab';b.textContent='Sabote et';b.onclick=e=>{e.stopPropagation();au();if(sayCd>0||G.phase!=='throw')return;let k;do{k=Math.floor(R()*SAYS.length)}while(k===lastSay&&SAYS.length>1);lastSay=k;const who=online()?me:1-G.p;say(who,k);sayCd=2;if(online())send({t:'say',k})};tEl.appendChild(b)}
 let tLast='';function tauntUI(){const who=online()?me:1-(G.p|0),show=G.phase==='throw'&&ov.hidden&&(!online()||G.p!==me);const key=show+'|'+who+'|'+(sayCd>0);if(key===tLast)return;tLast=key;tEl.hidden=!show;if(show){$('tname').textContent=online()?'Laf at:':P[who].name+' laf atsın:';tEl.querySelectorAll('button').forEach(b=>b.disabled=sayCd>0)}}
 $('mus').onclick=e=>{e.stopPropagation();au();musSet(!musOn)};musSet(musOn);document.addEventListener('pointerdown',()=>au(),{once:true});
 const exB=$('exit'),exO=$('exov');exB.onclick=e=>{e.stopPropagation();exO.hidden=false;setTimeout(()=>$('exNo').focus(),30)};$('exNo').onclick=()=>exO.hidden=true;
 $('exYes').onclick=()=>{exO.hidden=true;if(online()){send({t:'bye'});setTimeout(()=>{if(net)net.close();net=null},200)}MODE='local';fin.hidden=true;pops=[];parts=[];bubbles=[null,null];resetGame();P.forEach(p=>p.hurt=0);menu()};
 /* ---------- döngü ---------- */
-let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+let last=performance.now(),fdt=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);fdt=dt;last=now;clock+=dt;
  if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);
  P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online());
  bx.setTransform(1,0,0,1,0,0);bx.drawImage(bg,0,0);
@@ -488,7 +491,7 @@ cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=toL(e);if(G.pha
 const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')drawEnd();else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!ov.hidden&&document.activeElement.tagName==='INPUT'){const b=document.activeElement.id==='code'?$('bJoin'):ov.querySelector('button');if(b)b.click()}});
-if(QS.get('test'))window.KT={get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
+if(QS.get('test'))window.KT={say,get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
 menu();
 }
 </script>
