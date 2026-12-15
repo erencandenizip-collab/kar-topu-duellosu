@@ -134,7 +134,7 @@ const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').
 /* ---------- menü ---------- */
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;
  card.innerHTML='<h1>KAR TOPU DÜELLOSU</h1><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
- '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider.</li>'+
+ '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider. Dikkat: 2 karenin içinde gizli taş var. Küreğin taşa çarparsa kovadaki bütün kar gider!</li>'+
  '<li><b>Top sayısı.</b> Kovan %30 dolarsa 1, %50 dolarsa 2, %80 dolarsa 3 kar topu yaparsın. Süre içinde %100’e çıkmak mümkün.</li>'+
  '<li><b>Yuvarla.</b> Her topun kenarını kesikli çizgiye it. Yuvarlak top dümdüz gider, yamuk top sallanır.</li>'+
  '<li><b>Fırlat.</b> Bas, geri çek, bırak. Kafa 35, vücut 20 can götürür.</li></ol>'+
@@ -209,7 +209,7 @@ function applyRound(m){if(m.fresh)resetGame();round=m.round;first=(round-1)%2;wa
  seq=online()?[['collect',me],['wait'],['throws'],['end']]:[['collect',first],['collect',1-first],['throws'],['end']];si=0;step()}
 function step(){const s=seq[si++];if(!s)return;const[k,i]=s;
  const head='<p class="sub">TUR '+round+' / '+ROUNDS+'</p>';
- if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Kova %30 = 1 top · %50 = 2 top · %80 = 3 top. %100’e ulaşmak mümkün. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
+ if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Dikkat: 2 karede gizli taş var, taşa çarparsan kovadaki bütün kar gider! Kova %30 = 1 top · %50 = 2 top · %80 = 3 top. %100’e ulaşmak mümkün. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
  else if(k==='wait'){if(P[0].balls&&P[1].balls)return step();G={phase:'wait'};dialog('<h2 class="blink">'+nm(1-me)+' hazırlanıyor…</h2><p class="sub">O da toplarını yapınca atışlar başlayacak.</p>')}
  else if(k==='throws'){const a=P[first].balls.length,b=P[1-first].balls.length,list=[];
   for(let n=0;n<3;n++){if(n<a)list.push(['throw',first]);if(n<b)list.push(['throw',1-first])}
@@ -238,6 +238,7 @@ const FC=8,FR=4,CW=36,CH=28,TARGET=500,FX=(VW-FC*CW)/2,FY=44;
 function startCollect(i){const cells=[];const total=TARGET;
  for(let k=0;k<FC*FR;k++){const depth=10+R()*70;
   cells.push({c:k%FC,r:Math.floor(k/FC),depth,dug:0,soil:false,dirt:0,sp:Array.from({length:3},()=>[2+Math.floor(R()*(CW-6)),2+Math.floor(R()*(CH-6))])})}
+ const rk=[];while(rk.length<2){const q=Math.floor(R()*cells.length);if(!rk.includes(q))rk.push(q)}rk.forEach(q=>{const c=cells[q];c.rock=Math.max(4,c.depth*rnd(.15,.85))});
  pops=[];G={phase:'collect',p:i,t:CT,cells,total,dig:null,amt:0,cool:0,crunch:0}}
 const cellAt=(x,y)=>{const c=Math.floor((x-FX)/CW),r=Math.floor((y-FY)/CH);return c>=0&&c<FC&&r>=0&&r<FR?G.cells[r*FC+c]:null};
 const cxy=c=>[FX+c.c*CW+CW/2,FY+c.r*CH+CH/2-1];
@@ -247,12 +248,17 @@ function digEnd(){const d=G.dig;if(!d)return;G.dig=null;const c=d.c;if(d.d<.5)re
  pops.push({x,y:y-12,t:0,txt:'+'+Math.round(d.d)+' cm',col:'w',sz:8});
  for(let k=0;k<8;k++)parts.push({x:x+rnd(-4,4),y,vx:rnd(-30,30),vy:rnd(-110,-70),s:R()<.5?1:2,col:'w',life:.8,g:200});
  noise(.12,3000,.2);beep(880,.06,.04,1320)}
+function rockHit(){const c=G.dig.c;G.dig=null;G.cool=.8;c.soil=true;c.stone=true;c.dirt=1;c.dug=c.rock;const lost=G.amt;G.amt=0;
+ const[x,y]=cxy(c);pops.push({x,y:y-12,t:0,txt:'TAŞ! Kova boşaldı',col:'o',sz:10});if(lost>0)pops.push({x:VW/2,y:40,t:0,txt:'−'+Math.round(lost)+' cm',col:'o',sz:9});
+ for(let k=0;k<16;k++)parts.push({x:VW/2+rnd(-60,60),y:30,vx:rnd(-40,40),vy:rnd(-60,0),s:R()<.5?1:2,col:'w',life:1,g:200});
+ for(let k=0;k<10;k++)parts.push({x:x+rnd(-4,4),y,vx:rnd(-60,60),vy:rnd(-110,-50),s:2,col:R()<.5?'D':'G',life:1,g:280});
+ noise(.4,500,.6);beep(220,.12,.07,110);setTimeout(()=>beep(140,.3,.07,60),130);shake=6}
 function digFail(){const d=G.dig,c=d.c;G.dig=null;G.cool=.3;c.soil=true;c.dirt=1;
  const[x,y]=cxy(c);pops.push({x,y:y-12,t:0,txt:'TOPRAK!',col:'o',sz:9});
  for(let k=0;k<12;k++)parts.push({x:x+rnd(-4,4),y,vx:rnd(-50,50),vy:rnd(-100,-40),s:R()<.5?1:2,col:R()<.5?'B':'L',life:1,g:260});
  noise(.25,600,.45);beep(160,.25,.06,70);shake=3}
 function updCollect(dt){G.t-=dt;G.cool-=dt;G.cells.forEach(c=>c.dirt=Math.max(0,c.dirt-dt*.8));
- const d=G.dig;if(d){d.t+=dt;if(d.t>.1){d.d+=SPD*dt;G.crunch-=dt;const k=warnK(d.c.depth-d.c.dug-d.d);if(G.crunch<=0){if(k>0){G.crunch=.16-.1*k;beep(500+700*k,.04,.05)}else{G.crunch=.08;noise(.04,2200,.1)}}}if(d.c.dug+d.d>=d.c.depth)digFail()}
+ const d=G.dig;if(d){d.t+=dt;if(d.t>.1){d.d+=SPD*dt;G.crunch-=dt;const k=warnK(d.c.depth-d.c.dug-d.d);if(G.crunch<=0){if(k>0){G.crunch=.16-.1*k;beep(500+700*k,.04,.05)}else{G.crunch=.08;noise(.04,2200,.1)}}}if(d.c.rock&&d.c.dug+d.d>=d.c.rock)rockHit();else if(d.c.dug+d.d>=d.c.depth)digFail()}
  if(G.t<=0){if(G.dig)digEnd();const i=G.p,pc=Math.min(1,G.amt/G.total),n=ballsFor(pc);G={phase:'idle'};pops=[];
   const msg=n?'<p><b>Şimdi '+n+' topu tek tek yuvarla.</b> Topun kenarını kesikli çizgiye doğru it ya da çek. Her top için '+ST+' saniyen var.</p>':'<p>%30’a ulaşamadın, bu tur kar topun yok. Bir dahaki tura!</p>';
   jingle(n?[523,659,784]:[392,330,262]);
@@ -265,10 +271,11 @@ function drawCollect(){const g=G;
   c.sp.forEach(([a,b],k)=>{if(((clock*2+k+c.c)|0)%3)px(x+a,y+b,1,1,'c')});
   const active=g.dig&&g.dig.c===c,dd=c.dug+(active?g.dig.d:0);
   if(dd>0||c.soil){const hw=Math.round(6+Math.min(20,dd*.25)),hh=Math.round(hw*.7);
-   const col=c.soil?'B':dd<20?'G':dd<45?'D':'d';
+   const col=c.stone?'d':c.soil?'B':dd<20?'G':dd<45?'D':'d';
    px(cx-hw/2-1,cy-hh/2-1,hw+2,hh+2,'G');px(cx-hw/2,cy-hh/2,hw,hh,col);px(cx-hw/2,cy-hh/2,hw,1,c.soil?'k':'D');
    const wk=active?warnK(c.depth-dd):0;if(wk>0&&!c.soil){const n=Math.round(wk*12);for(let q=0;q<n;q++){const a=q*2.399,rr=(q%5+1)/6;px(cx+Math.cos(a)*hw*.45*rr,cy+Math.sin(a)*hh*.45*rr,1+(wk>.6?1:0),1,q%2?'B':'L')}}
-   if(c.soil){px(cx-3,cy,2,2,'L');px(cx+3,cy-2,2,1,'L');px(cx,cy+2,1,1,'k');if(c.dirt>0&&((clock*10)|0)%2)px(x+1,y+1,CW-2,CH-2,'rgba(168,107,60,.5)');
+   if(c.stone){px(cx-6,cy-3,12,7,'D');px(cx-5,cy-4,9,1,'D');px(cx-4,cy-3,5,2,'G');px(cx-6,cy+3,12,1,'k');if(c.dirt>0&&((clock*10)|0)%2)px(x+1,y+1,CW-2,CH-2,'rgba(177,62,83,.45)');T('TAŞ',cx,y+CH-6,6,'o')}
+   else if(c.soil){px(cx-3,cy,2,2,'L');px(cx+3,cy-2,2,1,'L');px(cx,cy+2,1,1,'k');if(c.dirt>0&&((clock*10)|0)%2)px(x+1,y+1,CW-2,CH-2,'rgba(168,107,60,.5)');
     T(Math.round(c.depth)+' cm',cx,y+CH-6,6,'o')}
    else if(!active)T('−'+Math.round(c.dug)+' cm',cx,y+CH-6,6,'n')}
   if(active){const k=warnK(c.depth-dd),up=g.dig.t<.1?-6:0,sx=cx+6+(k>0?Math.round(Math.sin(clock*60)*(1+k*1.5)):0),sy=cy-14+up;
