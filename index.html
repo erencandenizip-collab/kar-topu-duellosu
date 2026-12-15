@@ -15,6 +15,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--k);font-family:N
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;image-rendering:pixelated}
 .ov{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:rgba(26,28,44,.55);z-index:5}
 .ov[hidden]{display:none}
+.tabs{display:flex;gap:6px;justify-content:center;margin:0 0 10px}.tabs button{font-size:14px;min-height:34px;padding:2px 12px;margin:0;background:var(--w);color:var(--k);border-width:2px;box-shadow:2px 2px 0 var(--k)}.tabs button[aria-selected=true]{background:var(--r);color:var(--w)}
 .card{width:min(480px,100%);max-height:100%;overflow:auto;background:var(--w);color:var(--k);border:4px solid var(--k);box-shadow:0 0 0 4px var(--w),0 0 0 8px var(--k),10px 10px 0 8px rgba(0,0,0,.5);padding:18px 20px;text-align:center;margin:8px}
 h1{font-size:clamp(30px,7vw,42px);line-height:1.05;margin:2px 0 6px;font-weight:700;color:var(--r)}
 h2{font-size:clamp(24px,5vw,30px);line-height:1.1;margin:0 0 6px;font-weight:700}
@@ -164,20 +165,27 @@ const ballsFor=p=>p>=.8?3:p>=.5?2:p>=.3?1:0;
 const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').join('')+'</div>';
 
 /* ---------- menü ---------- */
+let GAME=saved('kt8-game')==='snow'?'snow':'war';
+const gameTabs=()=>'<div class="tabs" role="tablist"><button role="tab" id="gW" aria-selected="'+(GAME==='war')+'">Kar Savaşı</button><button role="tab" id="gS" aria-selected="'+(GAME==='snow')+'">Kardan Adam</button></div>';
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;
- card.innerHTML='<h1>SARE VE HÜSEYİN’İN KAR SAVAŞI</h1><p><b>Kaybedenin kahveyi ısmarlayacağı</b> resmî ve son derece ciddi bir savaş.</p><p class="sub" style="font-size:15px">Kurallar: Kaybeden kahveyi ısmarlar, şekerini de kendisi karıştırır. “Ben aslında yenilmedim, rüzgâr vardı” bahanesi geçersizdir. Rövanş hakkı saklıdır ama kahve borcu silinmez.</p><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
+ if(GAME==='snow'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KARDAN ADAMI</h1><p><b>Bu sefer rakip değil, takımsınız.</b> Güneş doğmadan birlikte bir kardan adam yapın.</p><p class="sub" style="font-size:15px">Kurallar: Kimse kimseyi suçlamaz. “Sen bıraktın, top düştü” demek serbesttir ama kahve yine ortak içilir. Kardan adam erirse yas tutmak için bir sıcak çikolata hakkınız vardır.</p><p class="sub">2 oyuncu · birlikte · '+STOT+' saniye</p>'+
+ '<ol><li><b>Yuvarla.</b> Basılı tutup sağa sola kaydır, top karda yuvarlanıp büyür. Biri gövdeyi, diğeri orta topla kafayı yapar.</li><li><b>Birlikte kaldır.</b> Top sadece ikiniz de basılı tutunca yükselir. Dengeyi birlikte koruyun.</li><li><b>Süsle.</b> Göz, havuç burun, ağız, şapka, atkı, düğmeler ve dal kollar.</li></ol>'+
+ '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
+ ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
+ card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KAR SAVAŞI</h1><p><b>Kaybedenin kahveyi ısmarlayacağı</b> resmî ve son derece ciddi bir savaş.</p><p class="sub" style="font-size:15px">Kurallar: Kaybeden kahveyi ısmarlar, şekerini de kendisi karıştırır. “Ben aslında yenilmedim, rüzgâr vardı” bahanesi geçersizdir. Rövanş hakkı saklıdır ama kahve borcu silinmez.</p><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
  '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider. Dikkat: 3 karenin içinde gizli taş var. Küreğin taşa çarparsa taş kovaya uçar ve kovadaki karın %30’u dökülür!</li>'+
  '<li><b>Top sayısı.</b> Kovan %30 dolarsa 1, %50 dolarsa 2, %80 dolarsa 3 kar topu yaparsın. Süre içinde %100’e çıkmak mümkün.</li>'+
  '<li><b>Yuvarla.</b> Her topun etrafına parmağınla tek hamlede bir daire çiz. Ne kadar düzgün çizersen top o kadar yuvarlak olur. Yuvarlak top dümdüz gider, yamuk top sallanır.</li>'+
  '<li><b>Fırlat.</b> Bas, geri çek, bırak. Kafa 35, vücut 20 can götürür.</li></ol>'+
  '<div class="btns"><button id="bOn">İki bilgisayardan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
- ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;
+ ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();
  if(QS.get('oda'))onlineMenu()}
-function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">Sıra gelince cihazı birbirinize verin.</p><div class="names">'+
+function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow')}
+function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='snow'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
  '<label><span><i class="sq" style="background:'+C.r+'"></i>1. oyuncu</span><input id="n0" maxlength="12" placeholder="İsim 1"></label><label><span><i class="sq" style="background:'+C.t+'"></i>2. oyuncu</span><input id="n1" maxlength="12" placeholder="İsim 2"></label></div>'+
  '<div class="btns"><button id="bGo">Başla</button><button id="bBack" class="ghost">Geri</button></div>';
  $('n0').value=saved('kt8-n0');$('n1').value=saved('kt8-n1');$('bBack').onclick=menu;
- $('bGo').onclick=()=>{au();MODE='local';me=-1;P.forEach((p,i)=>{const v=$('n'+i).value.trim();save('kt8-n'+i,v);p.name=v||'İsim '+(i+1)});ov.hidden=true;jingle([523,659,784,1046]);newGameLocal()}}
+ $('bGo').onclick=()=>{au();MODE='local';me=-1;P.forEach((p,i)=>{const v=$('n'+i).value.trim();save('kt8-n'+i,v);p.name=v||'İsim '+(i+1)});if(GAME==='snow')return snowIntro();ov.hidden=true;jingle([523,659,784,1046]);newGameLocal()}}
 function onlineMenu(){const c=(QS.get('oda')||'').toUpperCase();
  card.innerHTML='<h2>İki bilgisayardan</h2><p class="sub">Biriniz oda kurar, diğeri kodla katılır.</p>'+
  '<label style="margin:12px 0 6px">Adın<input id="me" maxlength="12" placeholder="İsim"></label>'+
@@ -220,10 +228,10 @@ function join(name,code){isHost=false;me=1;MODE='online';P[1].name=name;
  transport(PFX+code,t=>{setNet(t);send({t:'hello',name})},null,m=>{MODE='local';dialog('<h2>Olmadı</h2><p>'+esc(m)+'</p>','Geri',onlineMenu)})}
 function setNet(t){net=t;t.on(onMsg)}
 const send=o=>{if(net)net.send(o)};
-function onMsg(m){if(!m||typeof m!=='object')return;const o=1-me;
+function onMsg(m){if(!m||typeof m!=='object')return;const o=1-me;if(snowMsg(m))return;
  switch(m.t){
- case 'hello':if(!isHost)return;P[1].name=String(m.name||'İsim 2').slice(0,12);send({t:'names',n:[P[0].name,P[1].name]});jingle([523,659,784,1046]);newRoundOnline(true);break;
- case 'names':P[0].name=String(m.n[0]).slice(0,12);P[1].name=String(m.n[1]).slice(0,12);jingle([523,659,784,1046]);break;
+ case 'hello':if(!isHost)return;P[1].name=String(m.name||'İsim 2').slice(0,12);send({t:'names',n:[P[0].name,P[1].name],g:GAME});jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else newRoundOnline(true);break;
+ case 'names':P[0].name=String(m.n[0]).slice(0,12);P[1].name=String(m.n[1]).slice(0,12);GAME=m.g==='snow'?'snow':'war';jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}break;
  case 'round':applyRound(m);break;
  case 'balls':P[o].balls=(Array.isArray(m.rds)?m.rds:[]).slice(0,3).map(Number);if(G.phase==='wait'){ov.hidden=true;step()}break;
  case 'aim':if(G.phase==='throw'&&G.p===o&&!G.ball)G.aim=m.a;break;
@@ -264,7 +272,7 @@ function gameOver(){G={phase:'idle'};over=true;fin.hidden=true;const[a,b]=P;let 
  if(online())readyDialog(h,'Rövanş');else dialog(h,'Rövanş',newGameLocal)}
 function readyDialog(h,btn){dialog(h,btn,()=>{ready[me]=true;send({t:'ready'});
  if(!checkReady())dialog('<h2 class="blink">'+nm(1-me)+' bekleniyor…</h2><p class="sub">O da hazır deyince devam edeceğiz.</p>')})}
-function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[false,false];newRoundOnline(over)}return true}
+function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[false,false];if(GAME==='snow')startSnowOnline();else newRoundOnline(over)}return true}
 
 /* ---------- 1. aşama: kar toplama (yukarıdan) ---------- */
 const SPD=50,WARN=22,warnK=rem=>rem<WARN?cl(1-rem/WARN):0;
@@ -480,15 +488,172 @@ let tLast='';function tauntUI(){const who=online()?me:1-(G.p|0),show=G.phase==='
 $('mus').onclick=e=>{e.stopPropagation();au();musSet(!musOn)};musSet(musOn);document.addEventListener('pointerdown',()=>au(),{once:true});
 const exB=$('exit'),exO=$('exov');exB.onclick=e=>{e.stopPropagation();exO.hidden=false;setTimeout(()=>$('exNo').focus(),30)};$('exNo').onclick=()=>exO.hidden=true;
 $('exYes').onclick=()=>{exO.hidden=true;if(online()){send({t:'bye'});setTimeout(()=>{if(net)net.close();net=null},200)}MODE='local';fin.hidden=true;pops=[];parts=[];bubbles=[null,null];resetGame();P.forEach(p=>p.hurt=0);menu()};
+/* ---------- 2. oyun: kardan adam (birlikte, erimeden önce) ---------- */
+const STOT=100,ROLLV=80,SNK=2,BTG=[18,13,9];
+const mul=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const SITEMS=[[0,'eye'],[0,'eye'],[0,'nose'],[0,'mouth'],[0,'hat'],[1,'scarf'],[1,'btn'],[1,'btn'],[1,'arm'],[1,'arm']];
+const BNAME=['GÖVDE','ORTA','KAFA'];
+function startSnow(seed){const r=mul(seed>>>0),gd=new Float32Array(VW),ph=[r()*9,r()*9,r()*9];
+ for(let c=0;c<VW;c++){let d=4.6+Math.sin(c*.045+ph[0])*1.8+Math.sin(c*.13+ph[1])*1.2+Math.sin(c*.31+ph[2])*.6+(r()-.5)*.8;gd[c]=cl(d,.5,8)}
+ for(let c=150;c<170;c++)gd[c]=Math.min(gd[c],2);
+ const balls=[{own:0,x:40,r:4,tg:BTG[0],a:0,lo:2,hi:150,dest:160,on:true},{own:1,x:280,r:4,tg:BTG[1],a:0,lo:170,hi:318,dest:318-BTG[1],on:true},{own:1,x:240,r:3,tg:BTG[2],a:0,lo:170,hi:318-2*BTG[1]-3,dest:300-2*BTG[1],on:false}];
+ const items=SITEMS.map(([own,type],i)=>{const j=SITEMS.slice(0,i).filter(s=>s[0]===own).length,hx=own?172+j*13:96+j*13;return{own,type,x:hx,y:179,hx,hy:179,pl:false,drag:null}});
+ pops=[];parts=[];shake=0;round=0;over=false;ready=[false,false];P.forEach(p=>{p.hurt=0;p.hp=100});
+ G={phase:'snow',st:'roll',t:STOT,gd,balls,items,ptr:{},tx:[null,null],last:[0,0],lift:null,ban:{txt:'Topları yuvarlayın!',t:2.2},sendT:0,wait:0,end:null,melt:0,face:[1,-1]};
+ jingle([523,659,784,1046])}
+const sballs=()=>G.balls;
+function stackY(){const[b0,b1,b2]=G.balls,y0=GY-b0.r,y1=y0-b0.r-b1.r+Math.round(b0.r*.22),y2=y1-b1.r-b2.r+Math.round(b1.r*.22);return[y0,y1,y2]}
+function activeBall(pl){if(pl===0)return G.balls[0].done?null:G.balls[0];const b1=G.balls[1];if(!b1.done)return b1;const b2=G.balls[2];return b2.on&&!b2.done?b2:null}
+function moveBall(b,nx,pick){const dx=nx-b.x;b.x=nx;b.a+=dx/Math.max(2,b.r);if(!pick||!dx)return;
+ const w=Math.max(2,b.r*.6);let took=0;for(let c=Math.floor(nx-w);c<=Math.ceil(nx+w);c++){if(c<0||c>=VW)continue;const k=Math.min(G.gd[c],Math.abs(dx)*.14);G.gd[c]-=k;took+=k}
+ if(took>0)b.r=Math.min(b.tg,Math.sqrt(b.r*b.r+SNK*took/Math.PI))}
+function ballDone(i,r){const b=G.balls[i];if(b.done)return;b.done=true;b.r=r==null?b.tg:+r;b.mv=true;
+ pops.push({x:b.x,y:GY-2*b.r-8,t:0,txt:BNAME[i]+' HAZIR!',col:'y',sz:9});jingle([659,784,1046]);
+ if(i===1)G.balls[2].on=true;
+ if(online()&&mine(b.own))send({t:'rd',i,r:b.r})}
+function setStage(st,k){const g=G;
+ if(g.lift&&g.lift.k){const b=g.balls[g.lift.k];b.placed=true;const ys=stackY();b.x=160;pops.push({x:160+b.r+30,y:ys[g.lift.k],t:0,txt:'YERLEŞTİ!',col:'l',sz:10});noise(.2,1200,.3);beep(523,.08,.05);setTimeout(()=>beep(784,.12,.05),90)}
+ g.st=st;if(st==='lift'){g.lift={k,p:0,th:0,w:0,n:0,hold:[0,0],frz:0,sendT:0};g.ban={txt:k===1?'Şimdi birlikte kaldırın!':'Son top: kafa!',t:2.2}}
+ else if(st==='deco'){g.lift=null;g.ban={txt:'Süsleme zamanı!',t:2.2}}}
+function snowEnd(win,info){const g=G;if(g.st==='end'||g.st==='melt')return;g.lift=null;
+ if(online()&&isHost)send({t:'sov',win:win?1:0,tl:info.tl,dec:info.dec});
+ g.end={win,...info};if(win){g.st='end';jingle([784,988,1175,1568]);for(let k=0;k<30;k++)parts.push({x:160+rnd(-30,30),y:60+rnd(-10,10),vx:rnd(-60,60),vy:rnd(-90,-20),s:2,col:pick(['y','r','l','c','o']),life:1.6,g:120});setTimeout(()=>snowResult(),1500)}
+ else{g.st='melt';g.melt=0;noise(1.2,400,.25);beep(392,.3,.05,196);setTimeout(()=>beep(262,.5,.05,131),300);setTimeout(()=>snowResult(),2800)}}
+function decoScore(){const[y0,y1,y2]=stackY(),[b0,b1,b2]=G.balls;
+ const S={eye:[[160-b2.r*.38,y2-b2.r*.2],[160+b2.r*.38,y2-b2.r*.2]],nose:[[161,y2+1]],mouth:[[160,y2+b2.r*.5]],hat:[[160,y2-b2.r-3]],scarf:[[160,y2+b2.r-1]],btn:[[160,y1-b1.r*.25],[160,y1+b1.r*.35]],arm:[[160-b1.r-6,y1-b1.r*.2],[160+b1.r+6,y1-b1.r*.2]]};
+ let tot=0;Object.keys(S).forEach(tp=>{const its=G.items.filter(it=>it.type===tp),sp=S[tp].slice();
+  its.forEach(it=>{let bi=0,bd=1e9;sp.forEach((s,j)=>{const d=Math.hypot(it.x-s[0],it.y-s[1]);if(d<bd){bd=d;bi=j}});sp.splice(bi,1);tot+=it.pl?cl(1-(bd-2)/12):0})});
+ return Math.round(tot/G.items.length*100)}
+function snowResult(){const e=G.end,tl=Math.max(0,Math.round(e.tl||0));let h;
+ if(e.win){const st=tl>25&&e.dec>=70?3:tl>10||e.dec>=50?2:1;
+  h='<p class="sub">BAŞARDINIZ</p><h1>Kardan adam ayakta!</h1><div class="big" style="color:var(--y);letter-spacing:.2em">'+'★'.repeat(st)+'<span style="opacity:.25">'+'★'.repeat(3-st)+'</span></div>'+
+  '<div class="row"><span class="pill">Kalan süre<b>'+tl+' sn</b></span><span class="pill">Süsleme<b>%'+e.dec+'</b></span></div><p>'+esc(pick(['Bu zaferin kahvesi ortak hesaptan, ama köpüğü '+P[0].name+' seçer.','Güneş bile kıskandı. Kutlama kahvesini birlikte içiyorsunuz.','Kardan adam size bir kahve borçlu. O ödeyemediği için kahveyi '+P[1].name+' ısmarlar.','Takım ruhu tam not. Kahveler bugün yarı yarıya.']))+'</p>'}
+ else h='<p class="sub">GÜNEŞ KAZANDI</p><h1>Kardan adam eridi…</h1><p>'+esc(pick(['Geriye bir havuç ve bir su birikintisi kaldı. Teselli kahvesini kimin ısmarlayacağına taş-kâğıt-makasla karar verin.','Güneşe karşı bu sefer kaybettiniz. Sıcak bir kahve bu acıyı hafifletir.','Kardan adam “bir dahakine daha hızlı olun” dedi ve eridi.']))+'</p>';
+ if(online())readyDialog(h,'Tekrar oynayalım');else dialog(h,'Tekrar oynayalım',snowIntro)}
+function snowRules(){return'<ol><li><b>Yuvarla.</b> Basılı tutup parmağını sağa sola kaydır, top karın üstünde yuvarlanıp büyür. Karın bittiği yerde büyümez, karlı yer bul. '+nm(0)+' gövdeyi, '+nm(1)+' önce ortayı sonra kafayı yapar.</li>'+
+ '<li><b>Birlikte kaldır.</b> Top ancak ikiniz de basılı tutunca yükselir. Top sana doğru kayarsa basılı tut, senden uzaklaşırsa bir an bırak. Fazla kayarsa düşer!</li>'+
+ '<li><b>Süsle.</b> Altındaki eşyaları sürükleyip kardan adamın üstüne bırak: '+nm(0)+' göz, burun, ağız ve şapka; '+nm(1)+' atkı, düğme ve kollar.</li></ol>'}
+function snowIntro(){dialog('<p class="sub">BİRLİKTE · ERİMEDEN ÖNCE</p><h2>Güneş doğmadan kardan adamı bitirin!</h2><p class="sub">'+STOT+' saniyeniz var. Ekranın sol yarısı '+nm(0)+', sağ yarısı '+nm(1)+'. Telefonu yan çevirip ikiniz birden tutun.</p>'+snowRules(),'Başlayalım',()=>startSnow(Math.random()*1e9|0))}
+function snowIntroOnline(){readyDialog('<p class="sub">BİRLİKTE · ERİMEDEN ÖNCE</p><h2>Güneş doğmadan kardan adamı bitirin!</h2><p class="sub">'+STOT+' saniyeniz var. Sen '+nm(me)+' olarak oynuyorsun.</p>'+snowRules(),'Hazırım')}
+function startSnowOnline(){const seed=Math.random()*1e9|0;send({t:'ss',seed});ov.hidden=true;startSnow(seed)}
+/* girdi */
+function snowPl(x){return online()?me:x<160?0:1}
+function snowDown(e,x,y){const g=G,pl=snowPl(x);if(g.st==='end'||g.st==='melt')return;g.ptr[e.pointerId]={pl,x,y,item:null};
+ if(g.st==='roll')g.tx[pl]=x;
+ else if(g.st==='lift')liftHold(pl,1);
+ else if(g.st==='deco'){let best=null,bd=10;g.items.forEach((it,i)=>{if(it.own!==pl||it.drag!=null)return;const d=Math.hypot(it.x-x,it.y-y);if(d<bd){bd=d;best=i}});
+  if(best!=null){const it=g.items[best];it.drag=e.pointerId;it.pl=false;g.ptr[e.pointerId].item=best;beep(880,.04,.03)}}}
+function snowMove(e,x,y){const g=G,q=g.ptr[e.pointerId];if(!q)return;q.x=x;q.y=y;
+ if(g.st==='roll')g.tx[q.pl]=x;
+ else if(g.st==='deco'&&q.item!=null){const it=g.items[q.item];it.x=cl(x,-OX+4,VW+OX-4);it.y=cl(y,4,188);if(online()&&(g.sendT<=0)){g.sendT=.06;send({t:'dm',i:q.item,x:it.x,y:it.y,pl:0})}}}
+function onMan(x,y){const ys=stackY();if(G.balls.some((b,i)=>b.placed!==false&&Math.hypot(x-160,y-ys[i])<b.r+(i===1?14:7)))return true;return Math.abs(x-160)<12&&y>ys[2]-G.balls[2].r-12&&y<ys[2]}
+function snowUp(e){const g=G,q=g.ptr[e.pointerId];if(!q)return;delete g.ptr[e.pointerId];
+ const still=Object.values(g.ptr).some(o=>o.pl===q.pl);
+ if(g.st==='roll'&&!still)g.tx[q.pl]=null;
+ else if(g.st==='lift'&&!still)liftHold(q.pl,0);
+ else if(g.st==='deco'&&q.item!=null){const it=g.items[q.item];it.drag=null;if(onMan(it.x,it.y)){it.pl=true;beep(1046,.05,.03);noise(.05,2500,.1)}else{it.x=it.hx;it.y=it.hy;beep(330,.05,.03)}
+  if(online())send({t:'dm',i:q.item,x:it.x,y:it.y,pl:it.pl?1:0})}}
+function liftHold(pl,v){const L=G.lift;if(!L)return;L.hold[pl]=v;if(online()&&!isHost)send({t:'hold',v})}
+/* güncelleme */
+function updSnow(dt){const g=G;g.sendT-=dt;if(g.ban)g.ban.t-=dt;
+ if(g.st==='melt'){g.melt=Math.min(1,g.melt+dt/2.4);return}if(g.st==='end')return;
+ g.t=Math.max(0,g.t-dt);const prog=1-g.t/STOT;
+ for(let c=0;c<VW;c++)if(g.gd[c]>0)g.gd[c]=Math.max(0,g.gd[c]-(.01+.05*prog)*dt);
+ if(g.t<=0&&(!online()||isHost))return snowEnd(false,{tl:0,dec:0});
+ if(g.st==='roll'){
+  [0,1].forEach(pl=>{if(!mine(pl))return;const b=activeBall(pl);if(!b)return;const tx=g.tx[pl];if(tx==null)return;
+   const t2=cl(tx,b.lo+b.r,b.hi-b.r),dx=cl(t2-b.x,-ROLLV*dt,ROLLV*dt);if(Math.abs(dx)>.05){moveBall(b,b.x+dx,true);g.face[pl]=Math.sign(dx);if(((clock*10)|0)%3===0&&R()<.3)noise(.04,1800,.04)}
+   if(online()&&g.sendT<=0)send({t:'rb',i:g.balls.indexOf(b),x:b.x,r:b.r});
+   if(b.r>=b.tg-.01)ballDone(g.balls.indexOf(b))});
+  if(g.sendT<=0)g.sendT=.06;
+  g.balls.forEach(b=>{if(!b.mv)return;const dx=cl(b.dest-b.x,-60*dt,60*dt);moveBall(b,b.x+dx,false);if(Math.abs(b.dest-b.x)<.3){b.x=b.dest;b.mv=false;if(b===g.balls[0])b.placed=true}});
+  if(g.balls.every(b=>b.done&&!b.mv)&&(!online()||isHost)){g.wait+=dt;if(g.wait>.8){g.wait=0;if(online())send({t:'sp',st:'lift',k:1});setStage('lift',1)}}}
+ else if(g.st==='lift'){const L=g.lift;if(online()&&!isHost)return;
+  if(L.frz>0)L.frz-=dt;else{const h0=L.hold[0],h1=L.hold[1];
+   if(h0||h1||L.p>0){L.n+=(R()*2-1)*3*dt;L.n*=Math.pow(.3,dt);const k=.8+L.p*.8+(L.k===2?.3:0);
+    L.w+=(k*L.th+(h0?1.5:0)-(h1?1.5:0)+L.n)*dt;L.w*=Math.pow(.25,dt);L.th+=L.w*dt;
+    if(h0&&h1)L.p=Math.min(1,L.p+dt*.2);else if(!h0&&!h1)L.p=Math.max(0,L.p-dt*.15);
+    if(Math.abs(L.th)>1){liftDrop();if(online())send({t:'ldrop'})}
+    else if(L.p>=1){const nx=L.k===1?['lift',2]:['deco'];if(online())send({t:'sp',st:nx[0],k:nx[1]});setStage(nx[0],nx[1])}}}
+  if(online()&&g.lift&&(L.sendT-=dt)<=0){L.sendT=.05;send({t:'lf',th:L.th,p:L.p,h:L.hold})}}
+ else if(g.st==='deco'){if((!online()||isHost)&&g.items.every(it=>it.pl&&it.drag==null)){g.wait+=dt;if(g.wait>1)snowEnd(true,{tl:g.t,dec:decoScore()})}else g.wait=0}}
+function liftDrop(){const L=G.lift;if(!L)return;const b=G.balls[L.k];pops.push({x:160+L.th*24,y:GY-30,t:0,txt:'DÜŞTÜ!',col:'o',sz:11});
+ for(let k=0;k<12;k++)parts.push({x:160+L.th*30,y:GY-6,vx:rnd(-60,60),vy:rnd(-80,-20),s:2,col:'w',life:.8,g:260});
+ L.p=Math.max(0,L.p-.4);L.th=0;L.w=0;L.n=0;L.frz=.8;shake=4;noise(.3,700,.4);beep(196,.2,.06,98)}
+function snowMsg(m){const g=G;if(m.t==='ss'){ov.hidden=true;startSnow(m.seed|0);return true}
+ if(m.t==='sov'){if(g.phase==='snow')snowEnd(!!m.win,{tl:+m.tl,dec:+m.dec|0});return true}
+ if(!g||g.phase!=='snow')return['rb','rd','sp','lf','ldrop','hold','dm'].includes(m.t);
+ const o=1-me;
+ switch(m.t){
+ case 'rb':{const b=g.balls[m.i|0];if(b&&b.own===o&&!b.done){const dx=+m.x-b.x;moveBall(b,+m.x,true);b.r=+m.r;if(dx)g.face[o]=Math.sign(dx)}return true}
+ case 'rd':{const b=g.balls[m.i|0];if(b&&b.own===o)ballDone(m.i|0,+m.r);return true}
+ case 'sp':setStage(String(m.st),m.k|0);return true;
+ case 'lf':if(g.lift){g.lift.th=+m.th;g.lift.p=+m.p;g.lift.hold=[m.h[0]|0,m.h[1]|0]}return true;
+ case 'ldrop':liftDrop();return true;
+ case 'hold':if(g.lift&&isHost)g.lift.hold[o]=m.v|0;return true;
+ case 'dm':{const it=g.items[m.i|0];if(it&&it.own===o){it.x=+m.x;it.y=+m.y;it.pl=!!m.pl}return true}}
+ return false}
+/* çizim */
+function sball(x,y,r,a){r=Math.max(1,Math.round(r));for(let dy=-r;dy<=r;dy++){const w=Math.round(Math.sqrt(r*r-dy*dy));px(x-w,y+dy,w*2+1,1,'k')}
+ const ri=r-1;for(let dy=-ri;dy<=ri;dy++){const w=Math.round(Math.sqrt(Math.max(0,ri*ri-dy*dy)));if(w<0)continue;px(x-w,y+dy,w*2+1,1,'w');const sh=Math.round(w*.45);if(dy>-ri*.2)px(x+w-sh,y+dy,sh,1,'G')}
+ for(let k=0;k<3;k++){const an=a+k*2.1,rr=ri*.55;px(x+Math.cos(an)*rr,y+Math.sin(an)*rr,1,1,'G')}}
+function drawItem(tp,x,y,flip){x=Math.round(x);y=Math.round(y);switch(tp){
+ case 'eye':px(x-1,y-1,3,3,'k');px(x-1,y-1,1,1,'D');break;
+ case 'btn':px(x-1,y-1,3,3,'k');px(x,y,1,1,'d');break;
+ case 'nose':px(x-1,y-1,3,3,'o');px(x+2,y-1,2,2,'o');px(x+4,y,2,1,'o');px(x-1,y+1,5,1,'r');break;
+ case 'mouth':[[-3,-1],[-2,0],[-1,1],[0,1],[1,1],[2,0],[3,-1]].forEach(([a,b])=>px(x+a,y+b,1,1,'k'));break;
+ case 'hat':px(x-7,y+2,15,2,'k');px(x-4,y-7,9,9,'k');px(x-4,y-1,9,2,'r');px(x-3,y-6,2,4,'d');break;
+ case 'scarf':px(x-8,y-1,17,4,'r');px(x-8,y,17,1,'o');px(x+3,y+3,4,7,'r');px(x+3,y+5,4,1,'o');px(x+3,y+10,1,1,'r');px(x+6,y+10,1,1,'r');break;
+ case 'arm':{const d=flip?-1:1;for(let k=0;k<11;k++)px(x+d*(k-5),y-Math.round(k*.5)+2,1,1,'B');px(x+d*3,y-4,1,2,'L');px(x+d*4,y-5,1,1,'L');px(x+d*5,y-1,2,1,'L');break}}}
+function drawSnow(){const g=G,q=1-g.t/STOT;
+ // gün doğumu
+ bx.globalAlpha=q*.55;px(-OX,-OY,BW,134+OY,'s');bx.globalAlpha=q*.25;px(-OX,60,BW,74,'o');bx.globalAlpha=1;
+ const sx=300-q*110,sy=78-q*62,sr=7+Math.round(q*2);for(let dy=-sr;dy<=sr;dy++){const w=Math.round(Math.sqrt(sr*sr-dy*dy));px(sx-w,sy+dy,w*2+1,1,dy<-sr*.4?'y':'o')}
+ if(q>.05){const rays=((clock*3)|0)%2;for(let k=0;k<8;k++){const an=k*Math.PI/4+(rays?.2:0);px(sx+Math.cos(an)*(sr+4),sy+Math.sin(an)*(sr+4),2,2,'y')}}
+ // zemin
+ px(-OX,GY,BW,BH,'g');px(-OX,GY+2,BW,BH,'B');for(let x=-OX;x<BW;x+=5)px(x,GY+4+((x>>2)&3),2,1,'L');
+ for(let c=-OX;c<BW-OX;c++){const d=c>=0&&c<VW?Math.round(g.gd[c]):5;if(d>0){px(c,GY+1-d,1,d,'w');px(c,GY,1,1,'G')}}
+ // tepsiler
+ if(g.st==='deco'||g.st==='end'||(g.st==='melt'&&g.items.some(it=>it.pl))){[0,1].forEach(pl=>{const x0=pl?163:85;px(x0,170,72,17,'d');px(x0,170,72,1,'D');px(x0,170,1,17,P[pl].coat);T(P[pl].name,x0+36,166,6,P[pl].ui)})}
+ // kardan adam / toplar
+ const ys=stackY(),mf=g.st==='melt'?g.melt:0;
+ if(mf>0){const pw=Math.round(20+mf*30);px(160-pw,GY-1,pw*2,2,'s');px(160-pw+3,GY-2,pw*2-6,1,'c')}
+ g.balls.forEach((b,i)=>{if(!b.on)return;let x=b.x,y=GY-b.r,r=b.r;
+  if(b.placed){x=160;y=ys[i]}
+  if(g.lift&&g.lift.k===i&&!b.placed)return;
+  if(mf>0){r=b.r*(1-mf*.85);y=b.placed?ys[i]+(GY-r-ys[i])*mf:GY-r}
+  if(!b.done&&g.st==='roll'){const R0=Math.round(b.tg);for(let k=0;k<28;k++){const an=k/28*TAU+clock*.6;if(k%2)px(x+Math.cos(an)*R0,GY-b.tg+Math.sin(an)*R0,1,1,P[b.own].ui)}}
+  sball(x,y,r,b.a)});
+ // kaldırma tahtası
+ if(g.lift){const L=g.lift,b=g.balls[L.k],e=L.p<.5?2*L.p*L.p:1-2*(1-L.p)**2,py0=GY-3,py1=ys[L.k]+b.r+2,py=py0+(py1-py0)*e;
+  const tl=L.th*7,bx0=160+L.th*20;sball(bx0,py-b.r-1+tl*(bx0-160)/30,b.r,L.th*3);
+  for(let k=-32;k<=32;k++)px(160+k,py+tl*k/32,1,2,'B');
+  [[0,-1],[1,1]].forEach(([pl,s])=>{const hx=160+s*33,hy=py+tl*s;px(hx-2,hy-1,5,4,P[pl].coat);px(hx-2,hy-1,5,1,'w');if(L.hold[pl])px(hx-1,hy+3,3,1,'y')})}
+ // süsler
+ g.items.forEach(it=>{if(g.st==='roll'||g.st==='lift'||(g.st==='melt'&&!it.pl))return;drawItem(it.type,it.x,mf>0?it.y+(GY-2-it.y)*mf:it.y,it.type==='arm'&&it.x<160)});
+ // çocuklar
+ if(g.st==='roll'){[0,1].forEach(pl=>{const b=activeBall(pl)||g.balls[pl?(g.balls[2].on?2:1):0],f=g.face[pl]||1,sv=[P[pl].x,P[pl].dir];P[pl].x=cl(b.x-f*(b.r+5),-OX+6,VW+OX-6);P[pl].dir=f;if(!activeBall(pl))P[pl].x=pl?226:96;drawGuy(pl,false);[P[pl].x,P[pl].dir]=sv})}
+ else{[0,1].forEach(pl=>{const sv=[P[pl].x,P[pl].dir];P[pl].x=pl?214:106;P[pl].dir=pl?-1:1;drawGuy(pl,g.lift&&g.lift.hold[pl]);[P[pl].x,P[pl].dir]=sv})}
+ // HUD
+ const s=Math.ceil(g.t);T('GÜNEŞ DOĞMADAN · '+s+' sn',160,9,8,s<=15&&((clock*4)|0)%2?'o':'w');
+ px(110,16,100,3,'d');px(110,16,Math.round(100*(1-q)),3,'y');
+ if(g.st==='roll'){[0,1].forEach(pl=>{const b=activeBall(pl),x=pl?240:76;T(P[pl].name+(online()&&pl===me?' (sen)':''),x,28,8,P[pl].ui);
+  if(b)T(BNAME[g.balls.indexOf(b)]+' %'+Math.round(cl((b.r*b.r)/(b.tg*b.tg))*100),x,38,7,'w');else T(pl===0||g.balls[2].done?'HAZIR':'',x,38,7,'l')});
+  T('Basılı tut, sağa sola kaydır',160,50,6,'G')}
+ else if(g.st==='lift'){const L=g.lift;px(110,30,100,5,'k');px(111,31,98,3,'r');px(130,31,60,3,'g');const mx=Math.round(160+cl(L.th,-1,1)*49);px(mx-1,27,3,11,'w');
+  T('İKİNİZ DE BASILI TUTUN',160,45,8,'y');T('Top sana kayarsa tut, uzaklaşırsa bir an bırak',160,55,6,'G');
+  [0,1].forEach(pl=>T((L.hold[pl]?'● ':'○ ')+P[pl].name,pl?250:70,176,8,L.hold[pl]?P[pl].ui:'G'))}
+ else if(g.st==='deco'){T('Eşyaları sürükleyip kardan adama bırak',160,28,7,'w')}
+ if(g.ban&&g.ban.t>0)T(g.ban.txt,160,72,13,'y','center',cl(g.ban.t*1.5))}
 /* ---------- döngü ---------- */
 let last=performance.now(),fdt=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);fdt=dt;last=now;clock+=dt;
- if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);
- P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online());
+ if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);else if(G.phase==='snow')updSnow(dt);
+ P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online()||G.phase==='snow');
  bx.setTransform(1,0,0,1,0,0);bx.drawImage(bg,0,0);
  let sx=0,sy=0;if(tremor>0){tremor=Math.max(0,tremor-dt);if(((clock*30)|0)%2){sx=Math.round(rnd(-1,1));sy=Math.round(rnd(-1,1))}}if(shake>0){shake=Math.max(0,shake-dt*15);sx=Math.round(rnd(-shake,shake));sy=Math.round(rnd(-shake,shake))}
  bx.setTransform(1,0,0,1,OX+sx,OY+sy);aurora();
- if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else drawIdle();
+ if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else if(G.phase==='snow')drawSnow();else drawIdle();
  fx(dt);bx.setTransform(1,0,0,1,0,0);snowfall(dt);
  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,0,0,BW*sc*dpr,BH*sc*dpr);
  if(W<H&&W<700)T('Telefonu yan çevirirsen daha rahat oynarsın',VW/2,VH+(BH-VH)/2-8,5,'G');
@@ -497,13 +662,13 @@ requestAnimationFrame(frame);
 
 /* ---------- girdi ---------- */
 let down=false;
-cv.addEventListener('pointerdown',e=>{au();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=toL(e);
+cv.addEventListener('pointerdown',e=>{au();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=toL(e);if(G.phase==='snow')return snowDown(e,x,y);down=true;
  if(G.phase==='collect')digStart(x,y);else if(G.phase==='shape')drawStart(x,y);else if(G.phase==='throw'&&!G.ball&&!G.res&&mine(G.p))G.aim={sx:x,sy:y,x,y}});
-cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=toL(e);if(G.phase==='shape')drawMove(x,y);else if(G.phase==='throw'&&G.aim&&mine(G.p)){G.aim.x=x;G.aim.y=y}});
+cv.addEventListener('pointermove',e=>{if(G.phase==='snow'){const[x,y]=toL(e);return snowMove(e,x,y)}if(!down)return;const[x,y]=toL(e);if(G.phase==='shape')drawMove(x,y);else if(G.phase==='throw'&&G.aim&&mine(G.p)){G.aim.x=x;G.aim.y=y}});
 const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')drawEnd();else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const up2=e=>{if(G.phase==='snow')snowUp(e);up()};cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!ov.hidden&&document.activeElement.tagName==='INPUT'){const b=document.activeElement.id==='code'?$('bJoin'):ov.querySelector('button');if(b)b.click()}});
-if(QS.get('test'))window.KT={say,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
+if(QS.get('test'))window.KT={say,startSnow,setStage,snowEnd,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
 menu();
 }
 </script>
