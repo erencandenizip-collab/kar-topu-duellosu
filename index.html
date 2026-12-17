@@ -201,7 +201,7 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  if(GAME==='tree'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN YILBAŞI AĞACI</h1><p><b>Kazanan yok, kaybeden yok.</b> Sadece siz, bir ağaç, şömine ve tıkırdayan bir müzik kutusu.</p><p class="sub" style="font-size:15px">Süsleri kendiniz yapıyorsunuz, ışıkları parmağınızla çiziyorsunuz, ağaç her süste bir nota çalıyor. Sonunda yıldızı birlikte takıp hediyeleri açıyorsunuz.</p>'+treeRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
- if(GAME==='one'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN TEK KAFASI</h1><p><b>Rakip yok, tek bir soru var: ne kadar aynı kafadasınız?</b></p><p class="sub" style="font-size:15px">Kurallar: Aynı soruya ikiniz de gizlice cevap yazarsınız. Cevaplar tutarsa kardan adamınız bir parça kazanır. Az tutan çift kahveyi beraber ısmarlar, çok tutan çift kahveyi beraber içer.</p><p class="sub">2 oyuncu · birlikte · 10 soru</p>'+oneRules()+
+ if(GAME==='one'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN TEK KAFASI</h1><p><b>Rakip yok. İki farklı kelimeden başlayıp aynı kelimede buluşmaya çalışıyorsunuz.</b></p><p class="sub" style="font-size:15px">Kurallar: Bir kategori gelir, ikiniz de gizlice bir şey yazarsınız. Tutmazsa iki kelimenin ortasını bulmaya çalışırsınız. Az denemede buluşan çift kahveyi beraber içer, buluşamayan beraber ısmarlar.</p><p class="sub">2 oyuncu · birlikte · 5 kategori · 8 deneme</p>'+oneRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
  if(GAME==='wrd'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KELİME BUZU</h1><p><b>Aynı gizli kelime, iki oyuncu, altı hak.</b> Önce bulan kazanır.</p><p class="sub" style="font-size:15px">Kurallar: 5 harfli kelime havuzdan rastgele gelir. Renklere bakarak tahmin edin. 3 turun sonunda puanı düşük olan kahveyi ısmarlar. “Klavye yanlış bastı” bahanesi geçersizdir.</p><p class="sub">2 oyuncu · yarış · 3 tur · 6 hak</p>'+wrdRules()+
@@ -534,52 +534,60 @@ function drawWrd(){const g=G;
  // buz kristali süsü
  for(let i=0;i<6;i++){const an=i/6*TAU+clock*.3;px(160+Math.cos(an)*9,128+Math.sin(an)*9,2,2,'c')}px(159,127,3,3,'w')}
 /* ---------- 7. oyun: tek kafa ---------- */
-const KQ=['Kış denince aklına gelen ilk şey','Bir renk','Pazar kahvaltısında olmazsa olmaz','Bir meyve','Yılbaşı gecesi yenen bir şey','Sıcak bir içecek','Bir hayvan','Tatil için bir şehir','Sinemada yenen bir şey','Bir mevsim','Kardan adamın burnu','Bir çiçek','Sabah ilk yapılan şey','Bir süper güç','Yağmurlu bir günde yapılacak şey','Bir tatlı','Mutfakta en çok kullanılan eşya','Bir sayı (1 ile 10 arası)','Denize gidince ilk yapılan şey','Bir film türü','Pizzaya konan bir malzeme','Bir müzik aleti','Evde en sevilen oda','Bir duygu','Romantik bir yer','Bir oyun','Kahvenin yanına bir şey','Uykudan önce yapılan şey','Bir gezegen','Bir spor','Yılbaşı ağacına takılan bir şey','Bir meslek','Bir ülke','Bir hafta günü','Bir sebze','Çantada mutlaka olan bir şey','Çorba çeşidi','Bir kuş','Hediye olarak alınacak bir şey','Kışın giyilen bir şey','Bir masal kahramanı','Pikniğe götürülen bir şey','Bir şekil','Bir dondurma çeşidi','Doğum gününde olan bir şey','Bir içecek','Telefonda en çok kullanılan uygulama türü','Bir mobilya','Yıldızlı bir gecede yapılacak şey','İlk buluşmada gidilecek yer'];
-const KROUNDS=10,KMAX=10;
+const KQ=['Hayvanlar','Yiyecekler','Şehirler','Kış','Renkler','Meslekler','Ev eşyaları','Spor','Müzik','Tatil','Duygular','İçecekler','Meyveler','Filmler ve diziler','Doğa','Okul','Yılbaşı','Mutfak','Ulaşım','Giysiler','Tatlılar','Masallar','Deniz','Romantik şeyler','Hobiler'];
+const KROUNDS=5,KTRY=8;
 function kNorm(s){return String(s||'').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]/g,'').replace(/\s+/g,' ').trim()}
 function kSame(a,b){const x=kNorm(a),y=kNorm(b);return!!x&&(x===y||x.replace(/ /g,'')===y.replace(/ /g,''))}
-function kRes(a,b){const z=String.fromCharCode(97,351,107),za=kNorm(a)===z,zb=kNorm(b)===z;
- if(za&&!zb)return{m:true,s:[b,b]};if(zb&&!za)return{m:true,s:[a,a]};return{m:za&&zb||kSame(a,b),s:[a,b]}}
+function kZ(a){return kNorm(a)===String.fromCharCode(97,351,107)}
+function kRes(a,b){const za=kZ(a),zb=kZ(b);if(za&&!zb)return{m:true,s:[b,b]};if(zb&&!za)return{m:true,s:[a,a]};return{m:za&&zb||kSame(a,b),s:[a,b]}}
+function kShuf(){const ix=KQ.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=(R()*(i+1))|0;[ix[i],ix[j]]=[ix[j],ix[i]]}return ix.slice(0,KROUNDS)}
 function startOne(q){pops=[];parts=[];shake=0;round=0;over=false;ready=[false,false];
- if(!q){const ix=KQ.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=(R()*(i+1))|0;[ix[i],ix[j]]=[ix[j],ix[i]]}q=ix.slice(0,KROUNDS)}
- G={phase:'one',r:0,q,m:0,st:'ask',ans:[null,null],show:null,t:0,hist:[],fx:0};kAsk()}
-function kAsk(){const g=G;g.st='ask';g.ans=[null,null];g.show=null;g.t=0;if(online()&&g.pend&&g.pend[g.r]!=null)g.ans[1-me]=g.pend[g.r];
- if(online())return kInput(me);kInput(0)}
-function kInput(p){const g=G,q=KQ[g.q[g.r]];
- dialog('<p class="sub">Soru '+(g.r+1)+' / '+KROUNDS+(online()?'':' · '+nm(p)+' yazıyor')+'</p><h2>'+esc(q)+'</h2><p class="sub">'+(online()?'Aklına gelen ilk şeyi yaz. '+nm(1-me)+' de aynı anda yazıyor.':nm(1-p)+' bakmasın! Aklına gelen ilk şeyi yaz.')+'</p><label style="margin:8px 0 4px">Cevabın<input id="kI" '+(online()?'':'type="password" ')+'maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="sub" id="kE" style="color:var(--r)"></p>','Gönder',()=>kSubmit(p,$('kI').value));
+ G={phase:'one',r:0,s:0,q:q||kShuf(),m:0,st:'ask',ans:[null,null],show:null,t:0,hist:[],chain:[],fx:0,pend:{}};kAsk()}
+function kKey(){return G.r*100+G.s}
+function kAsk(){const g=G;g.st='ask';g.ans=[null,null];g.show=null;g.t=0;if(online()&&g.pend[kKey()]!=null)g.ans[1-me]=g.pend[kKey()];
+ kInput(online()?me:0)}
+function kPrompt(){const g=G;if(!g.s)return'<p class="sub">Kategori</p><h2>'+esc(KQ[g.q[g.r]])+'</h2><p class="sub">Bu kategoriden aklına gelen bir şey yaz.</p>';
+ const [a,b]=g.chain[g.chain.length-1];return'<p class="sub">Son kelimeler</p><h2>'+esc(a.toLocaleUpperCase('tr-TR'))+' + '+esc(b.toLocaleUpperCase('tr-TR'))+'</h2><p class="sub">İkisinin ortasında kalan, ikisini birleştiren tek bir şey yaz.</p>'}
+function kInput(p,err){const g=G;
+ dialog('<p class="sub">Tur '+(g.r+1)+' / '+KROUNDS+' · deneme '+(g.s+1)+' / '+KTRY+(online()?'':' · '+nm(p)+' yazıyor')+'</p>'+kPrompt()+'<p class="sub">'+(online()?nm(1-me)+' de aynı anda yazıyor.':nm(1-p)+' bakmasın!')+'</p><label style="margin:8px 0 4px">Cevabın<input id="kI" '+(online()?'':'type="password" ')+'maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="sub" id="kE" style="color:var(--r)">'+(err||'')+'</p>','Gönder',()=>kSubmit(p,$('kI').value));
  const i=$('kI');setTimeout(()=>i.focus(),80);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dlgb').click()}})}
-function kSubmit(p,v){const g=G;v=String(v||'').trim().slice(0,20);if(!kNorm(v)){kInput(p);$('kE').textContent='Bir şey yazmalısın.';return}
+function kSubmit(p,v){const g=G;v=String(v||'').trim().slice(0,20);if(!kNorm(v))return kInput(p,'Bir şey yazmalısın.');
+ if(!kZ(v)&&g.chain.some(c=>kSame(c[0],v)||kSame(c[1],v)))return kInput(p,'Bu kelime bu turda zaten söylendi.');
  g.ans[p]=v;
- if(online()){send({t:'ka',r:g.r,w:v});if(g.ans[1-p]==null)dialog('<p class="sub">Soru '+(g.r+1)+' / '+KROUNDS+'</p><h2 class="blink">'+nm(1-p)+' düşünüyor…</h2><p class="sub">Senin cevabın gizli, ikiniz de yazınca açılacak.</p>');else kReveal();return}
+ if(online()){send({t:'ka',k:kKey(),w:v});if(g.ans[1-p]==null)dialog('<p class="sub">Tur '+(g.r+1)+' · deneme '+(g.s+1)+'</p><h2 class="blink">'+nm(1-p)+' düşünüyor…</h2><p class="sub">Senin cevabın gizli, ikiniz de yazınca açılacak.</p>');else kReveal();return}
  if(p===0)kInput(1);else kReveal()}
-function kReveal(){const g=G;if(g.st!=='ask')return;ov.hidden=true;const r=kRes(g.ans[0],g.ans[1]);g.st='show';g.show=r;g.t=0;g.fx=1;g.hist.push(r.m);
- if(r.m){g.m++;jingle([659,784,1046,1318]);pops.push({x:220,y:150,t:0,txt:'Aynı kafa!',col:'l',sz:10})}else{beep(300,.2,.04,200)}}
-function kNext(){const g=G;if(g.r+1>=KROUNDS)return kFinal();g.r++;kAsk()}
-function kFinal(){const g=G,m=g.m;g.st='end';
- const t=m>=9?['Tek kafa değil, tek beyin. Kahveyi aynı anda ısmarlamaya kalkıp kavga edersiniz.','Bu uyumla kahveyi tek bardaktan iki pipetle içmeniz gerekiyor.']:m>=6?['Gayet iyi bir uyum. Kahveyi ortak alın, şekeri ayrı koyun.','Kardan adamınız gururlu. Kahve sırası düşünmeden ilk "ben" diyende.']:m>=3?['Yarı yarıya aynı kafa. Kahveyi kim ısmarlayacak sorusuna da farklı cevap verirsiniz.','Kardan adam biraz yarım kaldı. Telafi için bir kahve daha lazım.']:['Bu sefer kafalar farklı yerdeydi. Barışma kahvesini ikiniz de ısmarlayın.','Kardan adam üşüdü. Kahveler sizden, rövanş da.'];
- const h='<p class="sub">TEK KAFA</p><h1>'+m+' / '+KROUNDS+' aynı cevap</h1><p>'+esc(pick(t))+'</p><div class="row">'+g.hist.map(x=>'<span class="pill" style="min-width:0;padding:4px 8px">'+(x?'✓':'·')+'</span>').join('')+'</div>';
+function kReveal(){const g=G;if(g.st!=='ask')return;ov.hidden=true;const r=kRes(g.ans[0],g.ans[1]);g.st='show';g.show=r;g.t=0;g.fx=1;g.chain.push(r.s);
+ if(r.m){const pts=g.s<3?2:1;g.m+=pts;g.hist.push(g.s+1);jingle([659,784,1046,1318]);pops.push({x:215,y:150,t:0,txt:(g.s+1)+'. denemede ortak kelime!',col:'l',sz:9})}
+ else{beep(300,.2,.04,200);if(g.s+1>=KTRY){g.hist.push(0);pops.push({x:215,y:150,t:0,txt:'Bu kategori olmadı…',col:'o',sz:9})}}}
+function kNext(){const g=G,r=g.show;if(r.m||g.s+1>=KTRY){if(g.r+1>=KROUNDS)return kFinal();g.r++;g.s=0;g.chain=[]}else g.s++;kAsk()}
+function kFinal(){const g=G,ok=g.hist.filter(x=>x).length,tot=g.hist.reduce((a,x)=>a+(x||KTRY+1),0);g.st='end';
+ const t=ok===KROUNDS&&tot<=KROUNDS*2?['Tek kafa değil, tek beyin. Kahveyi aynı anda ısmarlamaya kalkıp kavga edersiniz.','Bu uyumla kahveyi tek bardaktan iki pipetle içmeniz gerekiyor.']:ok>=4?['Gayet iyi bir uyum. Kahveyi ortak alın, şekeri ayrı koyun.','Kardan adamınız gururlu. Kahve sırası ilk "ben" diyende.']:ok>=2?['Yollar biraz dolambaçlı ama sonunda buluşuyorsunuz. Kahve yolda içilir.','Kardan adam yarım kaldı. Telafi için bir kahve daha lazım.']:['Bu sefer kafalar farklı yerdeydi. Barışma kahvesini ikiniz de ısmarlayın.','Kardan adam üşüdü. Kahveler sizden, rövanş da.'];
+ const h='<p class="sub">TEK KAFA</p><h1>'+ok+' / '+KROUNDS+' kategoride buluştunuz</h1><p>'+esc(pick(t))+'</p><div class="row">'+g.hist.map((x,i)=>'<span class="pill" style="min-width:0;padding:4px 8px">'+esc(KQ[g.q[i]])+'<b>'+(x?x+'. deneme':'—')+'</b></span>').join('')+'</div>';
  g.final=1;if(online())readyDialog(h,'Tekrar oyna');else dialog(h,'Tekrar oyna',()=>startOne())}
 function kMsg(m){const g=G;
  if(m.t==='kstart'){startOne(Array.isArray(m.q)?m.q.map(x=>x|0).filter(x=>x>=0&&x<KQ.length).slice(0,KROUNDS):null);return true}
- if(m.t==='ka'){if(g.phase==='one'&&(m.r|0)>g.r){(g.pend=g.pend||{})[m.r|0]=String(m.w||'').slice(0,20);return true}if(g.phase==='one'&&g.st==='ask'&&(m.r|0)===g.r){g.ans[1-me]=String(m.w||'').slice(0,20);if(g.ans[me]!=null)kReveal()}return true}
+ if(m.t==='ka'){if(g.phase!=='one')return true;const k=m.k|0,w=String(m.w||'').slice(0,20);if(k>kKey()){g.pend[k]=w;return true}if(g.st==='ask'&&k===kKey()){g.ans[1-me]=w;if(g.ans[me]!=null)kReveal()}return true}
  return false}
-function startOneOnline(){const ix=KQ.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=(R()*(i+1))|0;[ix[i],ix[j]]=[ix[j],ix[i]]}const q=ix.slice(0,KROUNDS);send({t:'kstart',q});startOne(q)}
-function oneRules(){return'<ol><li><b>Soru.</b> Ekrana "Bir meyve" ya da "Pazar kahvaltısında olmazsa olmaz" gibi bir soru gelir.</li><li><b>Gizli cevap.</b> İkiniz de birbirinizi görmeden aklınıza gelen ilk şeyi yazarsınız. Aynı cihazda oynarken diğeri bakmaz.</li><li><b>Kardan adam.</b> Aynı cevap verdiğiniz her soruda ortak kardan adamınıza bir parça eklenir. 10 soruda kaç kez aynı kafada olduğunuzu görün.</li></ol>'}
-function updOne(dt){const g=G;g.fx=Math.max(0,g.fx-dt);if(g.st==='show'){g.t+=dt;if(g.t>3.2){g.st='wait';kNext()}}}
+function startOneOnline(){const q=kShuf();send({t:'kstart',q});startOne(q)}
+function oneRules(){return'<ol><li><b>Kategori.</b> Ekrana "Hayvanlar" ya da "Tatil" gibi bir kategori gelir. İkiniz de gizlice o kategoriden bir şey yazarsınız.</li><li><b>Zincir.</b> Aynı şeyi yazmadıysanız iki kelime açılır. Şimdi ikisinin ortasında kalan bir kelime yazarsınız. Örneğin "deniz" ve "kedi" için "balık". Aynı kelimede buluşana kadar devam.</li><li><b>Kardan adam.</b> 8 denemede buluşursanız kardan adamınıza parça eklenir, ilk 3 denemede buluşursanız iki parça. Söylenmiş kelime tekrar söylenemez.</li></ol>'}
+function updOne(dt){const g=G;g.fx=Math.max(0,g.fx-dt);if(g.st==='show'){g.t+=dt;if(g.t>3.4){g.st='wait';kNext()}}}
 function wrapT(s,n){const w=String(s).split(' '),L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n){if(c)L.push(c);c=x}else c=(c+' '+x).trim()});if(c)L.push(c);return L}
 function drawOne(){const g=G,m=g.m;
  px(-OX,GY,BW,BH,'w');for(let x=-OX;x<BW;x+=4)px(x,GY+((x>>2)&1),2,1,'G');
- const X=70,base=GY-1;let rs=[];if(m>=1)rs=[17];if(m>=2)rs=[17,13];if(m>=3)rs=[17,13,9];
+ const X=60,base=GY-1;let rs=[];if(m>=1)rs=[17];if(m>=2)rs=[17,13];if(m>=3)rs=[17,13,9];
  if(rs.length){const d={hat:m>=8?(m>=10?'noel':'top'):'none',scarf:m>=7?'sr':'none',btn:m>=5?3:0,arms:m>=6?1:0};manAtX(X,base,rs.map(r=>r*1.35),d,1.35,m<4)}
  else{px(X-16,base-3,32,4,'G');px(X-10,base-6,20,3,'w')}
  if(m>=9){for(let i=0;i<5;i++){const a=clock*1.5+i*1.26,hx=X+Math.cos(a)*34,hy=base-60+Math.sin(a)*10;px(hx-2,hy,2,2,'p');px(hx+1,hy,2,2,'p');px(hx-2,hy+1,5,2,'p');px(hx-1,hy+3,3,1,'p');px(hx,hy+4,1,1,'p')}}
- T('Soru '+Math.min(g.r+1,KROUNDS)+'/'+KROUNDS,6,8,8,'w','left');T('Aynı cevap: '+m,RX(),8,8,'y','right');
- for(let i=0;i<KROUNDS;i++){const x=160-(KROUNDS-1)*6+i*12,h=g.hist[i];px(x-3,20,7,7,h===true?'l':h===false?'D':'d')}
- const q=KQ[g.q[g.r]]||'';wrapT(q,26).forEach((l,i)=>T(l,215,48+i*13,10,'w'));
- if(g.show){const s=g.show.s,ok=g.show.m,sh=g.fx?Math.round(Math.sin(g.fx*40)*2):0;
-  for(let p=0;p<2;p++){const cx=p?268:162;T(P[p].name,cx,90,8,'G');px(cx-44,100,88,22,ok?'g':'d');T(String(s[p]).toLocaleUpperCase('tr-TR'),cx+(ok?0:sh),111,10,'w')}
-  T(ok?'AYNI KAFA!':'Farklı kafalar…',215,138,10,ok?'l':'o')}
- else if(g.st==='ask')T('Cevaplar bekleniyor…',215,118,8,'G')}
+ T('Tur '+Math.min(g.r+1,KROUNDS)+'/'+KROUNDS,6,8,8,'w','left');T('Deneme '+(g.s+1)+'/'+KTRY,RX(),8,8,'y','right');
+ for(let i=0;i<KROUNDS;i++){const x=160-(KROUNDS-1)*7+i*14,h=g.hist[i];px(x-4,20,9,7,h?'l':h===0?'D':'d')}
+ const cx=205;T(KQ[g.q[g.r]]||'',cx,40,11,'y');
+ // zincir
+ const ch=g.chain,sh=g.show,shown=g.st==='show'?ch.length-1:ch.length,from=Math.max(0,shown-4);
+ for(let i=from;i<shown;i++){const y=58+(i-from)*12,[a,b]=ch[i];T(String(a).toLocaleUpperCase('tr-TR'),cx-12,y,8,'G','right');T('·',cx,y,8,'D');T(String(b).toLocaleUpperCase('tr-TR'),cx+12,y,8,'G','left')}
+ if(sh&&g.st==='show'){const ok=sh.m,s=sh.s,shk=g.fx?Math.round(Math.sin(g.fx*40)*2):0;
+  for(let p=0;p<2;p++){const bx2=p?cx+50:cx-50;T(P[p].name,bx2,112,8,'G');px(bx2-46,120,92,20,ok?'g':'d');T(String(s[p]).toLocaleUpperCase('tr-TR'),bx2+(ok?0:shk),130,10,'w')}
+  if(!ok&&g.s+1<KTRY)T('Şimdi ikisinin ortası…',cx,150,8,'c')}
+ else if(g.st==='ask')T('Cevaplar bekleniyor…',cx,128,8,'G')}
 /* ---------- 1. aşama: kar toplama (yukarıdan) ---------- */
 const SPD=50,WARN=22,warnK=rem=>rem<WARN?cl(1-rem/WARN):0;
 const FC=8,FR=4,CW=36,CH=28,TARGET=500,FX=(VW-FC*CW)/2,FY=44;
