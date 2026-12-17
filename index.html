@@ -199,7 +199,7 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  if(GAME==='tree'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN YILBAŞI AĞACI</h1><p><b>Kazanan yok, kaybeden yok.</b> Sadece siz, bir ağaç, şömine ve tıkırdayan bir müzik kutusu.</p><p class="sub" style="font-size:15px">Süsleri kendiniz yapıyorsunuz, ışıkları parmağınızla çiziyorsunuz, ağaç her süste bir nota çalıyor. Sonunda yıldızı birlikte takıp hediyeleri açıyorsunuz.</p>'+treeRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
- if(GAME==='hang'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KARDAN ADAM ASMACASI</h1><p><b>Her yanlış harfte güneş biraz daha yükselir, kardan adam biraz daha erir.</b></p><p class="sub" style="font-size:15px">Kurallar: Sırayla biriniz kelime seçer, diğeri tahmin eder. Kelimeyi kendin yazabilir ya da '+hwords().length+' kelimelik havuzdan rastgele çekebilirsin. 4 turun sonunda puanı düşük olan kahveyi ısmarlar.</p><p class="sub">2 oyuncu · sırayla · 4 tur · 7 can</p>'+hangRules()+
+ if(GAME==='hang'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KARDAN ADAM ASMACASI</h1><p><b>Her yanlış harfte güneş biraz daha yükselir, kardan adam biraz daha erir.</b></p><p class="sub" style="font-size:15px">Kurallar: Sırayla tahmin ediyorsunuz. Kelime her turda '+hwords().length+' kelimelik havuzdan rastgele geliyor, kimse seçemiyor. 4 turun sonunda puanı düşük olan kahveyi ısmarlar.</p><p class="sub">2 oyuncu · sırayla · 4 tur · 7 can</p>'+hangRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
  if(GAME==='ice'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN DEV KARTOPU YARIŞI</h1><p><b>Kartopu küçük kalan kahveyi ısmarlar.</b> 20 saniye, iki parmak, iki kartopu.</p><p class="sub" style="font-size:15px">Kurallar: Dokundukça kartopun büyür. Süre bitince toplar çarpışır, büyük olan küçüğü ezer. “Ekran algılamadı” bahanesi geçersizdir.</p><p class="sub">2 oyuncu · aynı anda · 20 saniye</p>'+iceRules()+
@@ -217,7 +217,7 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();
  if(QS.get('oda'))onlineMenu()}
 function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree');$('gI').onclick=f('ice');$('gH').onclick=f('hang')}
-function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='hang'?'Kelimeyi seçen yazarken diğeri bakmasın.':GAME==='snow'||GAME==='ice'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
+function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='hang'?'Sırayla tahmin edin, kelime havuzdan rastgele gelir.':GAME==='snow'||GAME==='ice'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
  '<label><span><i class="sq" style="background:'+C.r+'"></i>1. oyuncu</span><input id="n0" maxlength="12" placeholder="İsim 1"></label><label><span><i class="sq" style="background:'+C.t+'"></i>2. oyuncu</span><input id="n1" maxlength="12" placeholder="İsim 2"></label></div>'+
  '<div class="btns"><button id="bGo">Başla</button><button id="bBack" class="ghost">Geri</button></div>';
  $('n0').value=saved('kt8-n0');$('n1').value=saved('kt8-n1');$('bBack').onclick=menu;
@@ -384,14 +384,12 @@ const hkb=document.createElement('div');hkb.id='hkb';hkb.hidden=true;document.bo
 function hangNorm(w){return String(w||'').toLocaleUpperCase('tr-TR').replace(/[^A-ZÇĞİÖŞÜ ]/g,'').replace(/[QWX]/g,'').replace(/\s+/g,' ').trim().slice(0,20)}
 function startHang(){pops=[];parts=[];shake=0;round=0;over=false;ready=[false,false];G={phase:'hang',r:0,sc:[0,0],st:'pick',word:'',cat:'',got:[],wrong:0,used:{},drops:[],fx:0};hangRound(0)}
 function hangGuesser(r){return r%2?1:0}
+let HUSED=new Set();
+function hangPick(){let L=hwords().filter(x=>!HUSED.has(x.w));if(!L.length){HUSED.clear();L=hwords()}const x=L[(R()*L.length)|0];HUSED.add(x.w);return x}
 function hangRound(r){const g=G;g.r=r;g.st='pick';g.word='';g.cat='';g.used={};g.wrong=0;g.fx=0;g.drops=[];hkbUI();
- const gs=hangGuesser(r),st=1-gs;
- if(online()&&me!==st){dialog('<p class="sub">Tur '+(r+1)+' / '+HROUNDS+'</p><h2 class="blink">'+nm(st)+' kelime seçiyor…</h2><p class="sub">Bu tur tahmin eden sensin.</p>');return}
- dialog('<p class="sub">Tur '+(r+1)+' / '+HROUNDS+'</p><h2>'+nm(st)+', kelimeyi sen belirle</h2><p class="sub">'+nm(gs)+' tahmin edecek'+(online()?'':', ekranı ona gösterme')+'.</p>'+
-  '<label style="margin:10px 0 4px">Gizli kelime<input id="hwI" type="password" maxlength="20" autocomplete="off" placeholder="örn. sıcak çikolata"></label><label style="margin:6px 0 4px">İpucu (isteğe bağlı)<input id="hcI" maxlength="20" autocomplete="off" placeholder="örn. içecek"></label><p class="sub" id="hErr" style="color:var(--r)"></p>'+
-  '<div class="btns"><button id="hRand" class="ghost">Havuzdan rastgele</button><button id="hOk">Bu kelimeyle başla</button></div>');
- $('hRand').onclick=()=>{au();const L=hwords(),x=L[(R()*L.length)|0];hangSet(x.w,x.c)};
- $('hOk').onclick=()=>{au();const w=hangNorm($('hwI').value);if(w.replace(/ /g,'').length<3){$('hErr').textContent='En az 3 harfli bir kelime yaz.';return}hangSet(w,$('hcI').value.trim().slice(0,20)||'Gizli kelime')}}
+ const gs=hangGuesser(r);
+ if(online()){ov.hidden=true;if(isHost){const x=hangPick();hangSet(x.w,x.c)}return}
+ dialog('<p class="sub">Tur '+(r+1)+' / '+HROUNDS+'</p><h2>Tahmin sırası: '+nm(gs)+'</h2><p class="sub">Kelime havuzdan rastgele gelecek, kategorisi ipucu olarak görünecek.</p>','Kelimeyi çek',()=>{const x=hangPick();hangSet(x.w,x.c)})}
 function hangSet(w,c){if(online())send({t:'hw',w,c});hangStart(w,c)}
 function hangStart(w,c){const g=G;g.word=hangNorm(w);g.cat=String(c||'').slice(0,20);g.st='play';g.used={};g.wrong=0;ov.hidden=true;hkbUI();jingle([523,659,784])}
 function hangGuess(l){const g=G;if(g.st!=='play'||g.used[l])return;const gs=hangGuesser(g.r);if(online()&&me!==gs)return;if(online())send({t:'hg',l});hangApply(l)}
@@ -417,7 +415,7 @@ function hangMsg(m){const g=G;
  if(m.t==='hg'){if(g.phase==='hang')hangApply(String(m.l||'').slice(0,1));return true}
  if(m.t==='hr'){if(g.phase!=='hang')return true;if(m.r<0)startHang();else hangRound(m.r|0);return true}
  return false}
-function hangRules(){return'<ol><li><b>Kelime.</b> Kelimeyi seçen kendi yazar ya da havuzdan çeker. İsterse ipucu da yazar. Havuzdan çekilirse ipucu kategoridir (hayvan, yemek, şehir…).</li><li><b>Tahmin.</b> Diğeri alttaki klavyeden harf seçer. Yanlış harfte kardan adamın şapkası, atkısı, kolları, burnu düşer, sonra erimeye başlar.</li><li><b>Puan.</b> Kelimeyi bilirsen 3 + kalan can kadar puan. 7 yanlışta kardan adam tamamen erir, puan yok.</li></ol>'}
+function hangRules(){return'<ol><li><b>Kelime.</b> Her turda kelime havuzdan rastgele gelir, kimse seçemez. Kategorisi ipucu olarak yazar (hayvan, yemek, şehir…).</li><li><b>Tahmin.</b> Sırası gelen alttaki klavyeden harf seçer. Yanlış harfte kardan adamın şapkası, atkısı, kolları, burnu düşer, sonra erimeye başlar.</li><li><b>Puan.</b> Kelimeyi bilirsen 3 + kalan can kadar puan. 7 yanlışta kardan adam tamamen erir, puan yok.</li></ol>'}
 function startHangOnline(){send({t:'hstart'});startHang()}
 function hkbUI(){const g=G,show=g&&g.phase==='hang'&&g.st!=='pick';hkb.hidden=!show;if(!show)return;const gs=hangGuesser(g.r),mine=!online()||me===gs;
  hkb.innerHTML='';HKEYS.forEach(row=>{const d=document.createElement('div');d.className='hrow';[...row].forEach(l=>{const b=document.createElement('button');b.type='button';b.textContent=l;const u=g.used[l];if(u)b.className=u===1?'ok':'no';b.disabled=!!u||!mine||g.st!=='play';b.onclick=()=>{au();hangGuess(l)};d.appendChild(b)});hkb.appendChild(d)});
