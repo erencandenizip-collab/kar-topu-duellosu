@@ -1206,7 +1206,7 @@ const nid=()=>(online()?me:'L')+'-'+Date.now().toString(36)+'-'+(++T3.seq);
 function checkGold(){const g=G;g.touches=g.touches.filter(q=>clock-q.t<.7);if(g.goldCd>0)return;
  for(let i=0;i<g.touches.length;i++)for(let j=i+1;j<g.touches.length;j++){const a=g.touches[i],b=g.touches[j];if(a.by!==b.by&&Math.hypot(a.x-b.x,a.y-b.y)<18){
   g.touches=[];g.goldCd=2;const x=(a.x+b.x)/2,y=(a.y+b.y)/2;let px='';const m=shapeMask('heart');for(let k=0;k<144;k++)px+=m[k]&&((k*7)%11===0)?'w':'.';
-  const gc=invRot(Math.round(x),Math.round(y),1);doOp(['orn',{id:nid(),by:-1,sh:'heart',b:'y',px,x:gc[0],f:gc[2],y:Math.round(y),note:'Bizim süsümüz ✨',gold:1}]);return}}}
+  const gc=invRot(Math.round(x),Math.round(y),1);doOp(['orn',{id:nid(),by:-1,sh:'heart',b:'y',px,x:gc[0],f:gc[2],...(VIEW?{t:gc[3]}:{}),y:Math.round(y),note:'Bizim süsümüz ✨',gold:1}]);return}}}
 /* ışık kesişmeleri */
 function segX(a,b,c,d){const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(!r)return null;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;return t>=0&&t<=1&&u>=0&&u<=1?[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]:null}
 function litHearts(s,fromIdx){let n=0;const pts=s.pts;for(let i=Math.max(1,fromIdx||1);i<pts.length;i++)T3.lit.forEach(o=>{if(o===s||o.c===s.c||n>4)return;for(let j=1;j<o.pts.length;j++){const p=segX(pts[i-1],pts[i],o.pts[j-1],o.pts[j]);if(p){G.hearts.push({x:s.room?p[0]:rotP(p[0],p[1],1)[0],y:p[1],t:0});n++;beep(1318,.06,.03,1760)}}});}
@@ -1327,7 +1327,7 @@ function giftPanel(){const gf={wrap:'r',rib:'y',paper:'ayi',by:online()?me:0};co
  const draw=()=>{chips('gBy',[0,1],'by',[P[0].name,P[1].name]);chips('gW',['r','b','l','p','v','y'],'wrap');chips('gR',['y','w','r','c'],'rib');chips('gP',Object.keys(PAPERS),'paper',PAPERS);const c=T3.gifts.find(q=>q.by===gf.by);$('gOk').textContent=c?'Hediyeyi değiştir':'Ağacın altına koy'};
  draw();$('gCan').onclick=()=>tpan.hidden=true;$('gOk').onclick=()=>{const msg=$('gMsg').value.trim().slice(0,120);if(!msg){$('gMsg').focus();return}tpan.hidden=true;doOp(['gift',{id:nid(),by:gf.by,wrap:gf.wrap,rib:gf.rib,paper:gf.paper,msg,tear:0}])}}
 /* girdi */
-function ornAt(x0,y0){const[rx,ry]=toRoom(x0,y0);for(let i=T3.orn.length-1;i>=0;i--){const o=T3.orn[i],rm=(o.s||1)===2,r=rm?12:6;if(rm&&(o.w|0)!==VIEW)continue;let ox2=o.x;if(!rm){const q=rotP(o.x,o.y,o.f===0?0:1);if(!q[2])continue;ox2=q[0]}const x=rm?rx:x0,y=rm?ry:y0;if(Math.abs(x-ox2)<=r&&Math.abs(y-o.y)<=r)return o}return null}
+function ornAt(x0,y0){const[rx,ry]=toRoom(x0,y0);for(let i=T3.orn.length-1;i>=0;i--){const o=T3.orn[i],rm=(o.s||1)===2,r=rm?12:6;if(rm&&(o.w|0)!==VIEW)continue;let ox2=o.x;if(!rm){const q=rotP(o.x,o.y,o.f===0?0:1,o.t);if(!q[2])continue;ox2=q[0]}const x=rm?rx:x0,y=rm?ry:y0;if(Math.abs(x-ox2)<=r&&Math.abs(y-o.y)<=r)return o}return null}
 function treeDown(e,x,y){const g=G;if(g.fin||!tpan.hidden)return;g.ptr[e.pointerId]={x,y,t:clock,lp:null};const[rx,ry]=toRoom(x,y);
  if(g.tool==='place'){g.plc=e.pointerId;const gy=y-(e.pointerType==='touch'?14:0);g.ghost=isRoomPend(g.pend)?toRoom(x,gy):[x,gy];return}
  if(g.tool==='light'||g.tool==='rlight'){const room=g.tool==='rlight'?1:0;g.draw={id:nid(),by:online()?me:'L',c:LCOLS[g.lcol],st:g.lst||'mini',pts:[],pid:e.pointerId,room,w:room?VIEW:0};const mp=room?(litOk(rx,ry,1)?[Math.round(rx),Math.round(ry),1]:null):(q=>q&&invRot(...q))(wrapPt(x,y));if(mp)g.draw.pts.push(mp);else g.ban={txt:room?'Ev ışığı ağacın dışına':'Ağaç ışığı ağacın üstüne',t:1.2};return}
@@ -1342,9 +1342,9 @@ function treeDown(e,x,y){const g=G;if(g.fin||!tpan.hidden)return;g.ptr[e.pointer
  const ct=(g.cats||[]).find(c=>{if(c.j)return false;const[dx,dy]=catDisp(c);return Math.abs(x-dx)<10&&Math.abs(y-(dy-5))<10});if(ct&&!(T3.cn||[])[g.cats.indexOf(ct)]){catNamePanel(g.cats.indexOf(ct));return}if(ct){ct.purr=2.2;if(ct.mode!=='mantel'&&ct.mode!=='stare'){ct.mode='sit';ct.pal=null}ct.t=3;for(let i=0;i<3;i++)g.hearts.push({x:ct.x+rnd(-6,6),y:(ct.fy||FLOOR-1)-12,t:-i*.2});purr(2);if(R()<.12)setTimeout(()=>meow(ct,1),300);return}}
  if(inTree(x,y)){noise(.12,3500,.08);tone(noteOf(y),'bell',0,.02);const tch={x,y,t:clock,by:online()?me:'p'+e.pointerId};
   if(online()){if(isHost){g.touches.push(tch);checkGold()}else send({t:'top',op:['tt',x,y]})}else{g.touches.push(tch);checkGold()}}}
-function placeAt(x,y){const g=G,p=g.pend;if(!p)return;if(p.s===2&&p.sh!=='raf'&&p.sh!=='spot'){const sh=T3.orn.find(o=>o.sh==='raf'&&(o.w|0)===VIEW&&Math.abs(x-o.x)<=(SHW[o.sv|0]||34)/2&&y>=o.y-30&&y<=o.y+5);if(sh)y=sh.y-12}if(p.sh==='raf'&&wallBlock(x,y)){g.ban={txt:'Rafı pencereye ya da kapıya değil, duvara as',t:1.6};noise(.05,900,.05);return}if(p.s===2?(y>FLOOR+16||x<CXL+6||x>CXR-6):!inTree(x,y,3)){g.ban={txt:p.s===2?'Odada bir yere bırak':'Ağacın üstüne bırak',t:1.2};noise(.05,900,.05);return}doOp(['orn',{id:nid(),by:online()?me:0,sh:p.sh,b:p.b,px:p.px,glow:p.glow,sv:p.sv,fx:p.fx,s:p.s||1,w:(p.s||1)===2?VIEW:0,...((p.s||1)===1?(c=>({f:c[2],x:c[0]}))(invRot(Math.round(x),y,1)):{x:Math.round(x)}),y:Math.round(p.fx==='ayakli'?Math.max(y,FLOOR+3):y),note:p.note}]);g.pend=null;g.ghost=null;g.tool='hand';toolUI()}
+function placeAt(x,y){const g=G,p=g.pend;if(!p)return;if(p.s===2&&p.sh!=='raf'&&p.sh!=='spot'){const sh=T3.orn.find(o=>o.sh==='raf'&&(o.w|0)===VIEW&&Math.abs(x-o.x)<=(SHW[o.sv|0]||34)/2&&y>=o.y-30&&y<=o.y+5);if(sh)y=sh.y-12}if(p.sh==='raf'&&wallBlock(x,y)){g.ban={txt:'Rafı pencereye ya da kapıya değil, duvara as',t:1.6};noise(.05,900,.05);return}if(p.s===2?(y>FLOOR+16||x<CXL+6||x>CXR-6):!inTree(x,y,3)){g.ban={txt:p.s===2?'Odada bir yere bırak':'Ağacın üstüne bırak',t:1.2};noise(.05,900,.05);return}doOp(['orn',{id:nid(),by:online()?me:0,sh:p.sh,b:p.b,px:p.px,glow:p.glow,sv:p.sv,fx:p.fx,s:p.s||1,w:(p.s||1)===2?VIEW:0,...((p.s||1)===1?(c=>({f:c[2],x:c[0],...(VIEW?{t:c[3]}:{})}))(invRot(Math.round(x),y,1)):{x:Math.round(x)}),y:Math.round(p.fx==='ayakli'?Math.max(y,FLOOR+3):y),note:p.note}]);g.pend=null;g.ghost=null;g.tool='hand';toolUI()}
 function treeMove(e,x,y){const g=G,q=g.ptr[e.pointerId];if(g.tool==='place'&&(g.plc===e.pointerId||e.pointerType==='mouse')){const gy=y-(e.pointerType==='touch'?14:0);g.ghost=isRoomPend(g.pend)?toRoom(x,gy):[x,gy]}if(!q)return;q.x=x;q.y=y;
- if(g.draw&&g.draw.pid===e.pointerId){const pts=g.draw.pts,l=pts[pts.length-1],mp=g.draw.room?(([rx,ry])=>litOk(rx,ry,1)?[Math.round(rx),Math.round(ry),1]:null)(toRoom(x,y)):(q=>q&&invRot(...q))(wrapPt(x,y));if(!mp)return;if(!l||Math.hypot(mp[0]-l[0],mp[1]-l[1])>=4){pts.push(mp);if(pts.length>=2)litHearts(g.draw,pts.length-1)}}
+ if(g.draw&&g.draw.pid===e.pointerId){const pts=g.draw.pts,l=pts[pts.length-1],mp=g.draw.room?(([rx,ry])=>litOk(rx,ry,1)?[Math.round(rx),Math.round(ry),1]:null)(toRoom(x,y)):(q=>q&&invRot(...q))(wrapPt(x,y));if(!mp)return;const lv=l&&(g.draw.room?l:rotP(l[0],l[1],l[2],l[3])),mv=g.draw.room?mp:rotP(mp[0],mp[1],mp[2],mp[3]);if(!l||Math.hypot(mv[0]-lv[0],mv[1]-lv[1])>=4||(mv[2]!==lv[2])){pts.push(mp);if(pts.length>=2)litHearts(g.draw,pts.length-1)}}
  if(q.lp&&Math.hypot(x-q.lp.o.x,y-q.lp.o.y)>6)q.lp=null}
 function treeUp(e){const g=G,q=g.ptr[e.pointerId];delete g.ptr[e.pointerId];if(g.tool==='place'&&g.plc===e.pointerId){g.plc=null;if(g.ghost&&e.type!=='pointercancel')placeAt(g.ghost[0],g.ghost[1]);return}if(!q)return;
  if(g.draw&&g.draw.pid===e.pointerId){const d=g.draw;g.draw=null;if(d.pts.length>=2){delete d.pid;if(!d.room)d.pts=closeLoop(d.pts);doOp(['lit',d])}}
@@ -1491,10 +1491,10 @@ function drawRug(){vE(160,FLOOR+8,70,7,'rgba(0,0,0,.25)');const gr=bx.createLine
 let VIEW=0,VTR=null,RV=0;const VNAMES=['Ön duvar','Sağ duvar','Arka duvar','Sol duvar'],TXV=[160,160,160,160],PHI=[0,Math.PI/2,Math.PI,-Math.PI/2];
 const TXO=()=>TXV[VIEW]-TCX,treeVis=()=>true;
 function TG(fn){if(TXO()===0){fn();return}bx.save();bx.translate(TXO(),0);try{fn()}finally{bx.restore()}}
-function rotP(x,y,f){if(VIEW===0)return[x,y,f];const w=Math.max(1,hwAt(y));const u=cl((x-TCX)/w,-1,1);let th=Math.asin(u);if(f===0||f===false)th=Math.PI-th;const t2=th+PHI[VIEW];return[TCX+w*Math.sin(t2),y,Math.cos(t2)>=0?1:0]}
-function invRot(x,y,f){if(VIEW===0)return[x,y,f];const w=Math.max(1,hwAt(y));const u=cl((x-TCX)/w,-1,1);let th=Math.asin(u);if(f===0||f===false)th=Math.PI-th;const t=th-PHI[VIEW];return[Math.round(TCX+w*Math.sin(t)),y,Math.cos(t)>=0?1:0]}
-function closeLoop(pts){if(pts.length<2)return pts;const thOf=([x,y,f])=>{const w=Math.max(1,hwAt(y)-1),u=cl((x-TCX)/w,-1,1);let t=Math.asin(u);if(f===0)t=Math.PI-t;return t};
- const P=(t,y)=>{const w=hwAt(y)-1;return w<2?null:[Math.round(TCX+w*Math.sin(t)),Math.round(y),Math.cos(t)>=0?1:0]};
+function rotP(x,y,f,t0){if(VIEW===0)return[x,y,f];const w=Math.max(1,hwAt(y));let th;if(t0!=null)th=t0;else{const u=cl((x-TCX)/w,-1,1);th=Math.asin(u);if(f===0||f===false)th=Math.PI-th}const t2=th+PHI[VIEW];return[TCX+w*Math.sin(t2),y,Math.cos(t2)>=0?1:0]}
+function invRot(x,y,f){if(VIEW===0)return[x,y,f];const w=Math.max(1,hwAt(y));const u=cl((x-TCX)/w,-1,1);let th=Math.asin(u);if(f===0||f===false)th=Math.PI-th;const t=th-PHI[VIEW];return[Math.round(TCX+w*Math.sin(t)),y,Math.cos(t)>=0?1:0,Math.round(t*1000)/1000]}
+function closeLoop(pts){if(pts.length<2)return pts;const thOf=([x,y,f,t0])=>{if(t0!=null)return t0;const w=Math.max(1,hwAt(y)-1),u=cl((x-TCX)/w,-1,1);let t=Math.asin(u);if(f===0)t=Math.PI-t;return t};
+ const P=(t,y)=>{const w=hwAt(y)-1;return w<2?null:[Math.round(TCX+w*Math.sin(t)),Math.round(y),Math.cos(t)>=0?1:0,Math.round(t*1000)/1000]};
  const th=[thOf(pts[0])];for(let i=1;i<pts.length;i++){let d=thOf(pts[i])-(th[i-1]%TAU+TAU)%TAU;const b=th[i-1];let t=thOf(pts[i]);let dd=t-b;dd=((dd%TAU)+TAU)%TAU;if(dd>Math.PI)dd-=TAU;th.push(b+dd)}
  const out=[pts[0]];const seg=(t0,y0,t1,y1)=>{const n=Math.max(1,Math.ceil(Math.abs(t1-t0)*Math.max(4,hwAt((y0+y1)/2)-1)/3.5));for(let k=1;k<=n;k++){const u=k/n,q=P(t0+(t1-t0)*u,y0+(y1-y0)*u);if(q)out.push(q)}};
  for(let i=1;i<pts.length;i++)seg(th[i-1],pts[i-1][1],th[i],pts[i][1]);
@@ -1503,9 +1503,9 @@ function closeLoop(pts){if(pts.length<2)return pts;const thOf=([x,y,f])=>{const 
  const c=-PHI[VIEW],sm=pts.map(([x,y],i)=>{let tp=th[i]-c;tp=((tp+Math.PI)%TAU+TAU)%TAU-Math.PI;tp=cl(tp,-Math.PI/2,Math.PI/2);return[(Math.sin(tp)+1)/2,y]}).sort((p,q)=>p[0]-q[0]);
  const u0=sm[0][0],u1=sm[sm.length-1][0];if(u1-u0<.05)return out;const nm=sm.map(([u,y])=>[(u-u0)/(u1-u0),y]),ya=nm[0][1],yb=nm[nm.length-1][1];
  const yAt=u=>{let k=1;while(k<nm.length-1&&nm[k][0]<u)k++;const[a0,b0]=nm[k-1],[a1,b1]=nm[k],t=a1>a0?(u-a0)/(a1-a0):0;return b0+(b1-b0)*cl(t)-(ya+(yb-ya)*u)+(ya+yb)/2};
- const res=[],Q=Math.PI/2,st=c-Q/2;let t=st;while(t<st+TAU+.001){const q=(((t-st)%Q)+Q)%Q/Q,y=yAt(q),w=hwAt(y)-1;if(w>=2)res.push([Math.round(TCX+w*Math.sin(t)),Math.round(y),Math.cos(t)>=0?1:0]);t+=3.2/Math.max(6,w)}
+ const res=[],Q=Math.PI/2,st=c-Q/2;let t=st;while(t<st+TAU+.001){const q=(((t-st)%Q)+Q)%Q/Q,y=yAt(q),w=hwAt(y)-1;if(w>=2)res.push([Math.round(TCX+w*Math.sin(t)),Math.round(y),Math.cos(t)>=0?1:0,Math.round(t*1000)/1000]);t+=3.2/Math.max(6,w)}
  return res.length>8?res:out}
-const ROTC=new Map();function rotStr(s){const p=s.sp?spPts(s):s.pts,k=s.id+'|'+VIEW+'|'+p.length;let r=ROTC.get(k);if(!r){r={id:s.id+'@'+VIEW,c:s.c,st:s.st,by:s.by,pts:p.map(([x,y,f])=>rotP(x,y,f))};ROTC.set(k,r)}return r}
+const ROTC=new Map();function rotStr(s){const p=s.sp?spPts(s):s.pts,k=s.id+'|'+VIEW+'|'+p.length;let r=ROTC.get(k);if(!r){r={id:s.id+'@'+VIEW,c:s.c,st:s.st,by:s.by,pts:p.map(([x,y,f,t])=>rotP(x,y,f,t))};ROTC.set(k,r)}return r}
 function turnView(d){if(VTR||!G||G.phase!=='tree'||G.fin)return;au();VTR={t:0,d,to:(VIEW+d+4)%4};beep(660,.04,.02);setTimeout(()=>beep(880,.04,.02),90)}
 function turnTo(v){if(VIEW===v||VTR)return;const d=((v-VIEW+4)%4)===3?-1:1;VTR={t:0,d,to:v}}
 function updView(dt){if(!VTR)return;const o=VTR.t;VTR.t+=dt/.42;if(o<.5&&VTR.t>=.5){VIEW=VTR.to;G.ghost=null}if(VTR.t>=1)VTR=null}
@@ -1624,7 +1624,7 @@ function drawLights(glow,room){const l0=room?T3.lit.filter(s=>s.room&&(s.w|0)===
   if(c.t<0||anim||(stale&&!did&&(LRR[pk]||0)%n<=ci)){if(c.t>=0&&!anim){did=1;LRR[pk]=(ci+1)%n}c.t=clock;const g=c.g,K2=c.K;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.cv.width,c.cv.height);g.setTransform(K2,0,0,K2,-c.x0*K2,-c.y0*K2);const sv=PXC,sa=GA;PXC=g;try{drawLightsRaw(glow,room,sub,g)}finally{PXC=sv;GA=sa}}
   smooth(()=>bx.drawImage(c.cv,c.x0,c.y0,c.w,c.h))}
  if(!did&&n)LRR[pk]=((LRR[pk]||0)+1)%n;
- if(G.draw&&!!G.draw.room===!!room&&(room?(G.draw.w|0)===VIEW:true))drawLightsRaw(glow,room,[room||VIEW===0?G.draw:{...G.draw,pts:G.draw.pts.map(([x,y,f])=>rotP(x,y,f))}],bx)}
+ if(G.draw&&!!G.draw.room===!!room&&(room?(G.draw.w|0)===VIEW:true))drawLightsRaw(glow,room,[room||VIEW===0?G.draw:{...G.draw,pts:G.draw.pts.map(([x,y,f,t])=>rotP(x,y,f,t))}],bx)}
 function drawLightsRaw(glow,room,LIST,bx){LIST.forEach(s=>{if(!!s.room!==!!room)return;let p=s.sp?spPts(s):s.pts;
  if(s.sp){const t0=spT0.get(s.id);if(t0!=null){const f=cl((clock-t0)/1.8);if(f>=1)spT0.delete(s.id);else p=p.slice(0,Math.max(1,Math.floor(p.length*f)))}}
  const tin=s.c==='ts'||s.c==='ss',cs=s.c==='ts'?['y','o','w']:['w','G','s'];
@@ -1949,7 +1949,7 @@ function drawTree(){const g=G,f=g.fin;
  const dark=f?cl(f.t/1.5)*.55:0;if(dark)scrK(dark);
  TG(()=>drawLights(!!dark||T3.star||!!nt,0));
  if(nt&&v0){const gc=nightGlow();if(gc){bx.globalCompositeOperation='lighter';smooth(()=>bx.drawImage(gc,TCX-75,TTOP-2));bx.globalCompositeOperation='source-over'}}
- const RO=new Map();T3.orn.forEach(o=>{if((o.s||1)===1)RO.set(o,rotP(o.x,o.y,o.f===0?0:1))});const ox=o=>RO.get(o)[0],ovis=o=>!!RO.get(o)[2];
+ const RO=new Map();T3.orn.forEach(o=>{if((o.s||1)===1)RO.set(o,rotP(o.x,o.y,o.f===0?0:1,o.t))});const ox=o=>RO.get(o)[0],ovis=o=>!!RO.get(o)[2];
  TG(()=>{T3.orn.forEach(o=>{if(o.glow&&(o.s||1)===1&&ovis(o)){const col=domCol(o);const X=ox(o);glowC(X,o.y,11,col,.12+Math.sin(clock*3+o.x*.3)*.05);glowC(X,o.y,7,col,.18);const an=clock*2+o.x;px(X+Math.cos(an)*10,o.y+Math.sin(an)*10,1,1,'w');px(X-Math.cos(an*1.3)*9,o.y-Math.sin(an*1.3)*9,1,1,col)}});
  T3.orn.forEach(o=>{if((o.s||1)!==1||!ovis(o))return;const bmp=o.bump?Math.sin(o.bump*20):0,swx=o.sw?Math.sin(o.sw*16)*o.sw*3:0;drawOrnHi(o,ox(o)+swx,o.y+bmp,1.2,nt&&!o.glow&&!o.gold?.5:1);bx.globalAlpha=1;if(o.gold&&((clock*3+o.x)|0)%3===0)px(ox(o)+3,o.y-5,1,1,'w')})});
  if(!nt)drawCats(fdt);RON();drawSpotCones();ROFF();
@@ -1960,7 +1960,7 @@ function drawTree(){const g=G,f=g.fin;
  if(g.tool==='place'&&g.ghost&&g.pend&&g.pend.sh==='raf'){drawShelf(g.ghost[0],g.ghost[1],g.pend.sv|0,g.ghost[1]<=FLOOR+16?.75:.3)}else if(g.tool==='place'&&g.ghost&&g.pend&&g.pend.sh==='spot'){drawSpotFix(g.ghost[0],g.pend.fx==='ayakli'?Math.max(g.ghost[1],FLOOR+3):g.ghost[1],.7,g.pend.sv,g.pend.fx)}else if(g.tool==='place'&&g.ghost&&g.pend&&g.pend.sh==='vec'){drawVec(g.ghost[0],g.ghost[1],g.pend.sv|0,g.ghost[1]<=FLOOR+16?.8:.3)}else if(g.tool==='place'&&g.ghost&&g.pend){const gs=g.pend.s||1,gk=(g.pend.px||'').length>200?1:gs;drawOrnHi({id:'ghost',...g.pend},g.ghost[0],g.ghost[1],gk,(gs===2?g.ghost[1]<=FLOOR+16:inTree(g.ghost[0],g.ghost[1],3))?.75:.3);bx.globalAlpha=1}
  if(rg)ROFF();
  g.hearts.forEach(h=>{if(h.t>0)heartAt(h.x,h.y-h.t*10,'p',cl(1.4-h.t))});
- if(g.note){const o0=g.note.o,o=(o0.s||1)===2?(([x,y])=>({...o0,x,y}))(fromRoom(o0.x,o0.y)):{...o0,x:rotP(o0.x,o0.y,o0.f===0?0:1)[0]},txt=o.note||'(notsuz süs)';const w=Math.round(txt.length*3.3+8),x=cl(o.x-w/2,-OX+2,VW+OX-w-2),y=o.y-20;px(x,y,w,11,'k');px(x+1,y+1,w-2,9,'w');px(o.x-1,y+11,3,2,'w');T(txt,x+w/2,y+6,6,'k')}
+ if(g.note){const o0=g.note.o,o=(o0.s||1)===2?(([x,y])=>({...o0,x,y}))(fromRoom(o0.x,o0.y)):{...o0,x:rotP(o0.x,o0.y,o0.f===0?0:1,o0.t)[0]},txt=o.note||'(notsuz süs)';const w=Math.round(txt.length*3.3+8),x=cl(o.x-w/2,-OX+2,VW+OX-w-2),y=o.y-20;px(x,y,w,11,'k');px(x+1,y+1,w-2,9,'w');px(o.x-1,y+11,3,2,'w');T(txt,x+w/2,y+6,6,'k')}
  camHUD(()=>{if(!f){T(T3.orn.length+' süs · '+T3.lit.length+' ışık',RX(),8,6,'G','right');if(g.tool==='hand'&&!T3.orn.length&&g.ban.t<=0)T('Süs yap ile başlayın',160,176,7,'w')}
  if(g.ban&&g.ban.t>0)T(g.ban.txt,160,176,9,'y','center',cl(g.ban.t*1.5))})}
 /* ---------- döngü ---------- */
