@@ -192,10 +192,13 @@ const ballsFor=p=>p>=.8?3:p>=.5?2:p>=.3?1:0;
 const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').join('')+'</div>';
 
 /* ---------- menü ---------- */
-let GAME=['snow','tree'].includes(saved('kt8-game'))?saved('kt8-game'):'war';
-const gameTabs=()=>'<div class="tabs" role="tablist"><button role="tab" id="gW" aria-selected="'+(GAME==='war')+'">Kar Savaşı</button><button role="tab" id="gS" aria-selected="'+(GAME==='snow')+'">Kardan Adam</button><button role="tab" id="gT" aria-selected="'+(GAME==='tree')+'">Yılbaşı Ağacı</button></div>';
+let GAME=['snow','tree','ice'].includes(saved('kt8-game'))?saved('kt8-game'):'war';
+const gameTabs=()=>'<div class="tabs" role="tablist"><button role="tab" id="gW" aria-selected="'+(GAME==='war')+'">Kar Savaşı</button><button role="tab" id="gS" aria-selected="'+(GAME==='snow')+'">Kardan Adam</button><button role="tab" id="gT" aria-selected="'+(GAME==='tree')+'">Yılbaşı Ağacı</button><button role="tab" id="gI" aria-selected="'+(GAME==='ice')+'">Buz Pisti</button></div>';
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  if(GAME==='tree'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN YILBAŞI AĞACI</h1><p><b>Kazanan yok, kaybeden yok.</b> Sadece siz, bir ağaç, şömine ve tıkırdayan bir müzik kutusu.</p><p class="sub" style="font-size:15px">Süsleri kendiniz yapıyorsunuz, ışıkları parmağınızla çiziyorsunuz, ağaç her süste bir nota çalıyor. Sonunda yıldızı birlikte takıp hediyeleri açıyorsunuz.</p>'+treeRules()+
+ '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
+ ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
+ if(GAME==='ice'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN BUZ PİSTİ DÜELLOSU</h1><p><b>Buzu kaybeden kahveyi ısmarlar.</b> İki patenci, bir pist, 90 saniye.</p><p class="sub" style="font-size:15px">Kurallar: Kaydığın yer senin rengine boyanır. Rakibin izinden geçersen onu da kendi rengine çevirirsin. “Buz kaygandı” bahanesi geçersizdir, zaten buz.</p><p class="sub">2 oyuncu · aynı anda · 90 saniye</p>'+iceRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
  if(GAME==='snow'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KARDAN ADAM ATÖLYESİ</h1><p><b>Bu sefer rakip değil, ortaksınız.</b> Müşteriler kapıda sıra oldu, herkes kendi hayalindeki kardan adamı istiyor.</p><p class="sub" style="font-size:15px">Kurallar: Biri topları yapar, diğeri süsler. Yanlış siparişte birbirinizi suçlamak serbesttir ama günün sonunda bahşişlerle kahve birlikte içilir.</p><p class="sub">2 oyuncu · birlikte · '+NIGHT+' saniyelik geceler</p>'+snowRules()+
@@ -209,12 +212,12 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  '<div class="btns"><button id="bOn">İki bilgisayardan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();
  if(QS.get('oda'))onlineMenu()}
-function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree')}
-function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='snow'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
+function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree');$('gI').onclick=f('ice')}
+function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='snow'||GAME==='ice'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
  '<label><span><i class="sq" style="background:'+C.r+'"></i>1. oyuncu</span><input id="n0" maxlength="12" placeholder="İsim 1"></label><label><span><i class="sq" style="background:'+C.t+'"></i>2. oyuncu</span><input id="n1" maxlength="12" placeholder="İsim 2"></label></div>'+
  '<div class="btns"><button id="bGo">Başla</button><button id="bBack" class="ghost">Geri</button></div>';
  $('n0').value=saved('kt8-n0');$('n1').value=saved('kt8-n1');$('bBack').onclick=menu;
- $('bGo').onclick=()=>{au();MODE='local';me=-1;P.forEach((p,i)=>{const v=$('n'+i).value.trim();save('kt8-n'+i,v);p.name=v||'İsim '+(i+1)});if(GAME==='snow')return snowIntro();if(GAME==='tree')return treeIntro();ov.hidden=true;jingle([523,659,784,1046]);newGameLocal()}}
+ $('bGo').onclick=()=>{au();MODE='local';me=-1;P.forEach((p,i)=>{const v=$('n'+i).value.trim();save('kt8-n'+i,v);p.name=v||'İsim '+(i+1)});if(GAME==='snow')return snowIntro();if(GAME==='tree')return treeIntro();if(GAME==='ice')return iceIntro();ov.hidden=true;jingle([523,659,784,1046]);newGameLocal()}}
 function onlineMenu(){const c=(QS.get('oda')||'').toUpperCase();
  card.innerHTML='<h2>İki bilgisayardan</h2><p class="sub">Biriniz oda kurar, diğeri kodla katılır.</p>'+
  '<label style="margin:12px 0 6px">Adın<input id="me" maxlength="12" placeholder="İsim"></label>'+
@@ -257,10 +260,10 @@ function join(name,code){isHost=false;me=1;MODE='online';P[1].name=name;
  transport(PFX+code,t=>{setNet(t);send({t:'hello',name})},null,m=>{MODE='local';dialog('<h2>Olmadı</h2><p>'+esc(m)+'</p>','Geri',onlineMenu)})}
 function setNet(t){net=t;t.on(onMsg)}
 const send=o=>{if(net)net.send(o)};
-function onMsg(m){if(!m||typeof m!=='object')return;const o=1-me;if(m.t==='tsnap'){ov.hidden=true;startTree(m.s);return}if(m.t==='top'){if(G.phase==='tree'&&Array.isArray(m.op))tOp(m.op,true);return}if(snowMsg(m))return;
+function onMsg(m){if(!m||typeof m!=='object')return;const o=1-me;if(m.t==='tsnap'){ov.hidden=true;startTree(m.s);return}if(m.t==='top'){if(G.phase==='tree'&&Array.isArray(m.op))tOp(m.op,true);return}if(snowMsg(m))return;if(iceMsg(m))return;
  switch(m.t){
- case 'hello':if(!isHost)return;P[1].name=String(m.name||'İsim 2').slice(0,12);send({t:'names',n:[P[0].name,P[1].name],g:GAME});jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else newRoundOnline(true);break;
- case 'names':P[0].name=String(m.n[0]).slice(0,12);P[1].name=String(m.n[1]).slice(0,12);GAME=['snow','tree'].includes(m.g)?m.g:'war';jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}break;
+ case 'hello':if(!isHost)return;P[1].name=String(m.name||'İsim 2').slice(0,12);send({t:'names',n:[P[0].name,P[1].name],g:GAME});jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else newRoundOnline(true);break;
+ case 'names':P[0].name=String(m.n[0]).slice(0,12);P[1].name=String(m.n[1]).slice(0,12);GAME=['snow','tree','ice'].includes(m.g)?m.g:'war';jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}break;
  case 'round':applyRound(m);break;
  case 'balls':P[o].balls=(Array.isArray(m.rds)?m.rds:[]).slice(0,3).map(Number);if(G.phase==='wait'){ov.hidden=true;step()}break;
  case 'aim':if(G.phase==='throw'&&G.p===o&&!G.ball)G.aim=m.a;break;
@@ -301,7 +304,117 @@ function gameOver(){G={phase:'idle'};over=true;fin.hidden=true;const[a,b]=P;let 
  if(online())readyDialog(h,'Rövanş');else dialog(h,'Rövanş',newGameLocal)}
 function readyDialog(h,btn){dialog(h,btn,()=>{ready[me]=true;send({t:'ready'});
  if(!checkReady())dialog('<h2 class="blink">'+nm(1-me)+' bekleniyor…</h2><p class="sub">O da hazır deyince devam edeceğiz.</p>')})}
-function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[false,false];if(GAME==='snow')startSnowOnline();else if(GAME==='tree')startTreeOnline();else newRoundOnline(over)}return true}
+function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[false,false];if(GAME==='snow')startSnowOnline();else if(GAME==='tree')startTreeOnline();else if(GAME==='ice')startIceOnline();else newRoundOnline(over)}return true}
+
+/* ---------- 4. oyun: buz pisti düellosu ---------- */
+const ICE_T=90,IRX=16,IRY=36,IRW=288,IRH=128,ICS=4,IGW=IRW/ICS,IGH=IRH/ICS;
+let IG=null,ICV=null,ICX=null,IIMG=null,IDEL=[];
+const ICOL=[[239,125,87],[59,93,201]];
+function iceGridReset(){IG=new Uint8Array(IGW*IGH);if(!ICV){ICV=document.createElement('canvas');ICV.width=IGW;ICV.height=IGH;ICX=ICV.getContext('2d');IIMG=ICX.createImageData(IGW,IGH)}IIMG.data.fill(0);ICX.putImageData(IIMG,0,0);IDEL=[]}
+function iceSet(i,o){if(IG[i]===o)return false;const g=G;if(IG[i])g.cnt[IG[i]-1]--;IG[i]=o;if(o)g.cnt[o-1]++;const d=IIMG.data,k=i*4;if(o){const c=ICOL[o-1];d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255}else d[k+3]=0;g.dirty=true;return true}
+function icePaint(x,y,r,o){const cx=(x-IRX)/ICS,cy=(y-IRY)/ICS,rr=r/ICS;for(let gy=Math.floor(cy-rr);gy<=Math.ceil(cy+rr);gy++){if(gy<0||gy>=IGH)continue;for(let gx=Math.floor(cx-rr);gx<=Math.ceil(cx+rr);gx++){if(gx<0||gx>=IGW)continue;if((gx+.5-cx)**2+(gy+.5-cy)**2>rr*rr)continue;const i=gy*IGW+gx;if(iceSet(i,o)&&online()&&isHost)IDEL.push(i,o)}}}
+const iceIn=(x,y)=>[cl(x,IRX+6,IRX+IRW-6),cl(y,IRY+6,IRY+IRH-2)];
+function startIce(){pops=[];parts=[];shake=0;round=0;over=false;ready=[false,false];
+ G={phase:'ice',st:'cd',cd:3.2,t:ICE_T,cnt:[0,0],dirty:true,sk:[0,1].map(i=>({x:i?IRX+IRW-40:IRX+40,y:IRY+IRH/2,vx:0,vy:0,dir:i?-1:1,air:0,stun:0,boost:0,jcd:0,kcd:0,fall:0})),
+  inp:[{on:false,ox:0,oy:0,x:0,y:0},{on:false,ox:0,oy:0,x:0,y:0}],ptr:{},taps:[0,0],cr:[],hc:[],pl:[],crT:6,hcT:9,sendT:0,res:null,jn:[0,0],kn:[0,0]};
+ iceGridReset();beep(523,.08,.03,784)}
+function iceRules(){return'<ol><li><b>Boya.</b> Paten kaydıkça buz senin rengine boyanır. 90 saniye sonunda pistin daha çoğu kimin rengindeyse o kazanır.</li>'+
+ '<li><b>Kay.</b> Parmağını ekrana koy ve sürükle: sürüklediğin yöne kayarsın. Aynı cihazda sol yarı '+nm(0)+', sağ yarı '+nm(1)+'.</li>'+
+ '<li><b>Zıpla.</b> Hızlıca iki kez dokun. Havadayken çatlaklardan ve kar yığınlarından geçersin, indiğin yer geniş boyanır.</li>'+
+ '<li><b>Çatlak ve çikolata.</b> Çatlaklara basarsan düşersin. Sıcak çikolata seni kısa süre hızlandırır.</li>'+
+ '<li><b>Kar at.</b> Köşedeki KAR tuşu, rakibinin önüne kar yığını atar. Çarpan sendeler.</li></ol>'}
+function iceIntro(){dialog('<p class="sub">BUZ PİSTİ DÜELLOSU</p><h2>Buzu kim boyarsa pist onun!</h2>'+iceRules(),'Piste çık',()=>{ov.hidden=true;startIce()})}
+function iceIntroOnline(){readyDialog('<p class="sub">BUZ PİSTİ DÜELLOSU</p><h2>Buzu kim boyarsa pist onun!</h2><p class="sub">Sen '+nm(me)+' olarak oynuyorsun ('+(me===0?'turuncu':'mavi')+'). Ekranın her yeri senin kumandan.</p>'+iceRules(),'Hazırım')}
+function startIceOnline(){send({t:'istart'});ov.hidden=true;startIce()}
+function iceOwner(e,x){return online()?me:(e.clientX<innerWidth/2?0:1)}
+const iceKB=i=>[i?IRX+IRW-14:IRX+14,IRY+IRH+15];
+function iceDown(e,x,y){const g=G;if(g.st==='end')return;const o=iceOwner(e,x),kb=iceKB(online()?me:o);
+ if(Math.abs(x-kb[0])<14&&Math.abs(y-kb[1])<11){iceAct(o,'k');return}
+ g.ptr[e.pointerId]=o;const n=performance.now();if(n-g.taps[o]<300)iceAct(o,'j');g.taps[o]=n;
+ const ip={on:true,ox:x,oy:y,x,y};if(online()&&!isHost){g.inp[me]=ip;iceSend(true)}else g.inp[o]=ip}
+function iceMove(e,x,y){const g=G,o=g.ptr[e.pointerId];if(o==null)return;const ip=g.inp[o];if(!ip.on)return;ip.x=x;ip.y=y;if(online()&&!isHost)iceSend()}
+function iceUp(e){const g=G,o=g.ptr[e.pointerId];if(o==null)return;delete g.ptr[e.pointerId];if(!Object.values(g.ptr).includes(o)){g.inp[o].on=false;if(online()&&!isHost)iceSend(true)}}
+function iceSend(force){const g=G,n=performance.now();if(!force&&n-(g.lastSend||0)<50)return;g.lastSend=n;const ip=g.inp[me];send({t:'ii',on:ip.on,dx:ip.x-ip.ox,dy:ip.y-ip.oy,j:g.jn[me],k:g.kn[me]})}
+function iceAct(o,a){const g=G;if(online()&&!isHost){if(a==='j')g.jn[me]++;else g.kn[me]++;iceSend(true);return}iceDo(o,a)}
+function iceDo(o,a){const g=G,s=g.sk[o];if(g.st!=='play')return;
+ if(a==='j'){if(s.jcd>0||s.air>0||s.stun>0)return;s.air=.55;s.jcd=2.2;iceEv(['s','jump'])}
+ else if(a==='k'){if(s.kcd>0)return;s.kcd=8;const r=g.sk[1-o],[px0,py0]=iceIn(r.x+r.vx*.7,r.y+r.vy*.7);g.pl.push({x:px0,y:py0,t:5,from:o});iceEv(['s','throw'])}}
+function iceEv(e){const g=G;if(online()&&isHost)(g.evq=g.evq||[]).push(e);iceApply(e)}
+function iceApply(e){if(e[0]==='s'){const k=e[1];if(k==='jump')beep(660,.08,.03,1320);else if(k==='land'){noise(.1,2600,.12);beep(440,.05,.02)}else if(k==='fall'){noise(.25,700,.3);beep(220,.2,.05,110);shake=2}else if(k==='cocoa')jingle([784,988,1318]);else if(k==='throw')noise(.15,1800,.15);else if(k==='pof')noise(.2,1100,.25);else if(k==='crack')noise(.3,3800,.06)}
+ else if(e[0]==='p')pops.push({x:e[1],y:e[2],t:0,txt:e[3],col:e[4],sz:e[5]||8});
+ else if(e[0]==='x'){for(let k=0;k<10;k++)parts.push({x:e[1],y:e[2],vx:rnd(-50,50),vy:rnd(-70,-20),s:1,col:e[3]||'w',life:.6,g:200})}}
+function updIce(dt){const g=G;if(online()&&!isHost)return;
+ if(g.st==='cd'){g.cd-=dt;if(g.cd<=0){g.st='play';jingle([523,659,784,1046])}iceSync(dt);return}
+ if(g.st!=='play')return;g.t=Math.max(0,g.t-dt);
+ g.sk.forEach((s,i)=>{const ip=g.inp[i];s.jcd=Math.max(0,s.jcd-dt);s.kcd=Math.max(0,s.kcd-dt);s.boost=Math.max(0,s.boost-dt);
+  if(s.stun>0){s.stun-=dt;s.vx*=1-4*dt;s.vy*=1-4*dt;if(s.stun<=0)s.fall=0}
+  else{if(ip.on){const dx=ip.x-ip.ox,dy=ip.y-ip.oy,d=Math.hypot(dx,dy);if(d>2){const m=Math.min(1,d/18),a=(s.boost?300:210)*m;s.vx+=dx/d*a*dt;s.vy+=dy/d*a*dt}}
+   const mx=s.boost?125:85,sp=Math.hypot(s.vx,s.vy);if(sp>mx){s.vx*=mx/sp;s.vy*=mx/sp}}
+  s.vx*=1-1.1*dt;s.vy*=1-1.1*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
+  if(s.x<IRX+6||s.x>IRX+IRW-6){s.vx*=-.5;s.x=cl(s.x,IRX+6,IRX+IRW-6)}if(s.y<IRY+6||s.y>IRY+IRH-2){s.vy*=-.5;s.y=cl(s.y,IRY+6,IRY+IRH-2)}
+  if(Math.abs(s.vx)>4)s.dir=s.vx>0?1:-1;
+  if(s.air>0){s.air-=dt;if(s.air<=0){s.air=0;icePaint(s.x,s.y,12,i+1);iceEv(['s','land']);iceEv(['x',s.x,s.y,i?'b':'o'])}}
+  else if(!s.stun&&Math.hypot(s.vx,s.vy)>6)icePaint(s.x,s.y,5,i+1);
+  if(!s.air&&!s.stun){
+   for(const c of g.cr)if(c.st>0&&Math.hypot(s.x-c.x,s.y-c.y)<c.r){s.stun=1.8;s.fall=1;s.vx*=.2;s.vy*=.2;iceEv(['s','fall']);iceEv(['p',s.x,s.y-26,'Küt!','o',9]);break}
+   for(const p of g.pl)if(Math.hypot(s.x-p.x,s.y-p.y)<8&&p.from!==i){s.vx*=-.4;s.vy*=-.4;s.stun=.6;iceEv(['s','pof']);iceEv(['x',p.x,p.y,'w']);iceEv(['p',s.x,s.y-26,'Pof!','w',8]);p.t=0;break}
+   for(const h of g.hc)if(Math.hypot(s.x-h.x,s.y-h.y)<9){s.boost=4;h.t=0;iceEv(['s','cocoa']);iceEv(['p',s.x,s.y-26,'Sıcak çikolata!','y',8])}}});
+ g.cr.forEach(c=>{if(c.st===0){c.w-=dt;if(c.w<=0){c.st=1;iceEv(['s','crack'])}}else c.t-=dt});g.cr=g.cr.filter(c=>c.st===0||c.t>0);
+ g.hc.forEach(h=>h.t-=dt);g.hc=g.hc.filter(h=>h.t>0);g.pl.forEach(p=>p.t-=dt);g.pl=g.pl.filter(p=>p.t>0);
+ const far=(x,y,m)=>g.sk.every(s=>Math.hypot(s.x-x,s.y-y)>m);
+ if((g.crT-=dt)<=0){g.crT=rnd(6,9);for(let k=0;k<8;k++){const x=rnd(IRX+20,IRX+IRW-20),y=rnd(IRY+14,IRY+IRH-10);if(far(x,y,30)){g.cr.push({x,y,r:9,w:1.3,st:0,t:6,seed:R()*99});break}}}
+ if((g.hcT-=dt)<=0){g.hcT=rnd(10,14);if(g.hc.length<1){const x=rnd(IRX+20,IRX+IRW-20),y=rnd(IRY+14,IRY+IRH-10);g.hc.push({x,y,t:10})}}
+ iceSync(dt);
+ if(g.t<=0)iceEnd()}
+function iceSync(dt){const g=G;if(!online()||!isHost)return;if((g.sendT-=dt)>0)return;g.sendT=.05;
+ send({t:'is',s:{st:g.st,cd:g.cd,t:g.t,c:g.cnt,sk:g.sk.map(s=>[s.x,s.y,s.vx,s.vy,s.dir,s.air,s.stun,s.boost,s.jcd,s.kcd,s.fall].map(v=>Math.round(v*100)/100)),cr:g.cr.map(c=>[c.x,c.y,c.r,c.st,c.w,c.t,c.seed]),hc:g.hc.map(h=>[h.x,h.y,h.t]),pl:g.pl.map(p=>[p.x,p.y,p.t,p.from]),d:IDEL,e:g.evq||[]}});IDEL=[];g.evq=[]}
+function iceMsg(m){const g=G;
+ if(m.t==='istart'){ov.hidden=true;startIce();return true}
+ if(m.t==='is'){if(g.phase!=='ice'||isHost)return true;const s=m.s;g.st=s.st;g.cd=s.cd;g.t=s.t;
+  s.sk.forEach((a,i)=>{const k=g.sk[i];[k.x,k.y,k.vx,k.vy,k.dir,k.air,k.stun,k.boost,k.jcd,k.kcd,k.fall]=a});
+  g.cr=s.cr.map(a=>({x:a[0],y:a[1],r:a[2],st:a[3],w:a[4],t:a[5],seed:a[6]}));g.hc=s.hc.map(a=>({x:a[0],y:a[1],t:a[2]}));g.pl=s.pl.map(a=>({x:a[0],y:a[1],t:a[2],from:a[3]}));
+  for(let i=0;i<s.d.length;i+=2)iceSet(s.d[i],s.d[i+1]);g.cnt=s.c;(s.e||[]).forEach(iceApply);return true}
+ if(m.t==='ii'){if(!isHost||g.phase!=='ice')return true;const ip=g.inp[1];ip.on=!!m.on;ip.ox=0;ip.oy=0;ip.x=+m.dx||0;ip.y=+m.dy||0;
+  while(g.jn[1]<(m.j|0)){g.jn[1]++;iceDo(1,'j')}while(g.kn[1]<(m.k|0)){g.kn[1]++;iceDo(1,'k')}return true}
+ if(m.t==='iend'){if(g.phase==='ice'){g.cnt=m.c;iceEnd(true)}return true}
+ return false}
+function iceEnd(remote){const g=G;if(g.st==='end')return;g.st='end';g.inp.forEach(ip=>ip.on=false);if(online()&&isHost)send({t:'iend',c:g.cnt});jingle([784,988,1175,1568]);setTimeout(iceResult,1100)}
+function iceResult(){const g=G,[a,b]=g.cnt,tot=IGW*IGH,pa=Math.round(a/tot*100),pb=Math.round(b/tot*100),w=a===b?-1:a>b?0:1;
+ const h='<p class="sub">BUZ PİSTİ DÜELLOSU</p><h1>'+(w<0?'Berabere!':nm(w)+' kazandı!')+'</h1><div class="row"><span class="pill">'+nm(0)+'<b style="color:'+P[0].ui+'">%'+pa+'</b></span><span class="pill">'+nm(1)+'<b style="color:'+P[1].ui+'">%'+pb+'</b></span></div><p>'+
+  esc(w<0?pick(['Buz ikinize de eşit davrandı. Kahveyi yarı yarıya ödeyin.','Berabere! Kahve ortak, kurabiye kimin önce davranırsa onun.']):pick([P[1-w].name+', buzu kaybeden kahveyi ısmarlar. Kural kuraldır.',P[1-w].name+' kahveleri alırken '+P[w].name+' patenlerini çıkarabilir.',P[w].name+' pisti boyadı, '+P[1-w].name+' kahve sırasına girdi.']))+'</p>';
+ if(online())readyDialog(h,'Rövanş');else dialog(h,'Rövanş',()=>{ov.hidden=true;startIce()})}
+function drawSkater(i,s){const p=P[i],x=Math.round(s.x),air=s.air>0?Math.round(Math.sin((1-s.air/.55)*Math.PI)*9):0,y=Math.round(s.y)-air,d=s.dir||1;
+ bx.globalAlpha=.35;px(x-6,Math.round(s.y)-1,12,2,'k');bx.globalAlpha=1;
+ if(s.fall){for(let r=0;r<20;r++)for(let k=0;k<12;k++){const ch=SPRI[r][k];if(ch==='.')continue;px(d>0?x-10+r:x+10-r,y-12+k,1,1,ch==='c'?p.coat:ch==='d'?p.dk:ch)}for(let k=0;k<3;k++){const a=clock*6+k*2.1;px(x+Math.cos(a)*7,y-16+Math.sin(a)*2,1,1,'y')}return}
+ const left=x-6,top=y-21,lean=Math.round(cl(s.vx/40,-1,1));
+ for(let r=0;r<20;r++){const off=r<10?lean:0;for(let k=0;k<12;k++){const ch=SPRI[r][k];if(ch==='.')continue;const col=ch==='c'?p.coat:ch==='d'?p.dk:ch;px((d>0?left+k:left+11-k)+off,top+r,1,1,col)}}
+ px(x-5,y-1,4,1,'G');px(x+1,y-1,4,1,'G');px(x-5,y,4,1,'w');px(x+1,y,4,1,'w');
+ if(s.boost>0&&((clock*10)|0)%2){px(x-d*8,y-10,1,1,'y');px(x-d*10,y-6,1,1,'o')}
+ if(s.stun>0&&!s.fall){px(x-2,y-25,1,1,'w');px(x+2,y-26,1,1,'w')}}
+function drawIce(){const g=G;
+ // pist
+ px(IRX-4,IRY-4,IRW+8,IRH+8,'k');px(IRX-3,IRY-3,IRW+6,IRH+6,'w');for(let x=IRX;x<IRX+IRW;x+=24)px(x,IRY-3,12,2,'r');px(IRX,IRY,IRW,IRH,'w');
+ bx.globalAlpha=.3;px(IRX,IRY,IRW,IRH,'c');bx.globalAlpha=1;for(let k=0;k<26;k++){const x=IRX+((k*53)%IRW),y=IRY+((k*29)%IRH);bx.globalAlpha=.4;px(x,y,6,1,'w');bx.globalAlpha=1}
+ bx.globalAlpha=.25;px(IRX+IRW/2,IRY,1,IRH,'r');for(let a=0;a<48;a++){const an=a/48*TAU;px(IRX+IRW/2+Math.cos(an)*18,IRY+IRH/2+Math.sin(an)*18,1,1,'b')}bx.globalAlpha=1;
+ if(IG){if(g.dirty){ICX.putImageData(IIMG,0,0);g.dirty=false}bx.imageSmoothingEnabled=false;bx.globalAlpha=.78;bx.drawImage(ICV,IRX,IRY,IRW,IRH);bx.globalAlpha=1}
+ // çatlaklar
+ g.cr.forEach(c=>{const warn=c.st===0;if(warn&&((clock*8)|0)%2)return;bx.globalAlpha=warn?.5:1;for(let k=0;k<6;k++){const an=k/6*TAU+c.seed;let x=c.x,y=c.y;for(let j=0;j<4;j++){const nx=x+Math.cos(an+Math.sin(c.seed+j*k)*.6)*c.r/4,ny=y+Math.sin(an+Math.sin(c.seed+j*k)*.6)*c.r/4*.7;const n=Math.max(1,Math.round(Math.hypot(nx-x,ny-y)));for(let q=0;q<=n;q++)px(x+(nx-x)*q/n,y+(ny-y)*q/n,1,1,warn?'D':'k');x=nx;y=ny}}if(!warn){px(c.x-2,c.y-1,4,2,'n')}bx.globalAlpha=1});
+ // sıcak çikolata
+ g.hc.forEach(h=>{const x=Math.round(h.x),y=Math.round(h.y)+Math.round(Math.sin(clock*4)*1);glowC(x,y-3,7,'y',.18);px(x-3,y-6,7,6,'r');px(x-3,y-6,7,1,'B');px(x+4,y-5,2,3,'r');px(x-2,y-6,5,1,'L');for(let k=0;k<2;k++)px(x-1+k*2,y-9-((clock*6+k*3)|0)%3,1,2,'w')});
+ // kar yığınları
+ g.pl.forEach(p=>{const x=Math.round(p.x),y=Math.round(p.y);px(x-7,y-3,15,4,'k');px(x-6,y-4,13,4,'w');px(x-4,y-6,9,2,'w');px(x-2,y-7,5,1,'w');px(x+2,y-4,3,3,'G')});
+ // patenciler
+ [0,1].sort((a,b)=>g.sk[a].y-g.sk[b].y).forEach(i=>drawSkater(i,g.sk[i]));
+ // joystick
+ const lip=online()?[me]:[0,1];lip.forEach(i=>{const ip=g.inp[i];if(!ip.on||(online()&&!isHost&&false))return;const ox=online()&&!isHost?null:ip.ox;if(ox==null)return;bx.globalAlpha=.35;for(let a=0;a<24;a++){const an=a/24*TAU;px(ip.ox+Math.cos(an)*14,ip.oy+Math.sin(an)*14,1,1,'w')}const dx=ip.x-ip.ox,dy=ip.y-ip.oy,d=Math.hypot(dx,dy),m=Math.min(d,14)/(d||1);px(ip.ox+dx*m-2,ip.oy+dy*m-2,5,5,'w');bx.globalAlpha=1});
+ if(online()&&!isHost){const ip=g.inp[me];if(ip.on){bx.globalAlpha=.35;for(let a=0;a<24;a++){const an=a/24*TAU;px(ip.ox+Math.cos(an)*14,ip.oy+Math.sin(an)*14,1,1,'w')}const dx=ip.x-ip.ox,dy=ip.y-ip.oy,d=Math.hypot(dx,dy),m=Math.min(d,14)/(d||1);px(ip.ox+dx*m-2,ip.oy+dy*m-2,5,5,'w');bx.globalAlpha=1}}
+ // KAR tuşları
+ (online()?[me]:[0,1]).forEach(i=>{const[kx,ky]=iceKB(i),s=g.sk[i],rd=s.kcd<=0;px(kx-13,ky-8,26,16,'k');px(kx-12,ky-7,24,14,rd?(i?'t':'r'):'d');if(!rd){px(kx-12,ky+6,Math.round(24*(1-s.kcd/8)),1,'w')}T('KAR',kx,ky,7,rd?'w':'G')});
+ // HUD
+ const tot=IGW*IGH,a=g.cnt[0]/tot,b=g.cnt[1]/tot,bw=200,bxx=160-bw/2;px(bxx-1,23,bw+2,6,'k');px(bxx,24,Math.round(bw*a),4,'o');px(bxx+bw-Math.round(bw*b),24,Math.round(bw*b),4,'b');
+ T(P[0].name+' %'+Math.round(a*100),bxx,15,7,P[0].ui,'left');T(P[1].name+' %'+Math.round(b*100),bxx+bw,15,7,P[1].ui,'right');
+ const sT=Math.ceil(g.t);T(sT+' sn',160,8,8,sT<=10&&((clock*4)|0)%2?'o':'w');
+ if(g.st==='cd'){const n=Math.ceil(g.cd-.2);T(n>0?String(n):'Kay!',160,IRY+IRH/2-6,n>0?24:18,n>0?'w':'y');if(online()){T('Sen '+(me===0?'turuncusun':'mavisin'),160,IRY+IRH/2+14,7,P[me].ui)}else{T('◀ '+P[0].name,80,IRY+IRH/2+14,7,P[0].ui);T(P[1].name+' ▶',240,IRY+IRH/2+14,7,P[1].ui)}}}
 
 /* ---------- 1. aşama: kar toplama (yukarıdan) ---------- */
 const SPD=50,WARN=22,warnK=rem=>rem<WARN?cl(1-rem/WARN):0;
@@ -1120,12 +1233,12 @@ function drawTree(){const g=G,f=g.fin;
 /* ---------- döngü ---------- */
 let last=performance.now(),fdt=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);fdt=dt;last=now;clock+=dt;
- if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);else if(G.phase==='snow')updSnow(dt);else if(G.phase==='tree')updTree(dt);if(G.phase!=='tree'&&!ttb.hidden){ttb.hidden=true;tpan.hidden=true}{const tbn=!ttb.hidden?ttb.offsetHeight+8:0;if(tbn!==LTB)resize()}
- P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online()||G.phase==='snow'||G.phase==='tree');
+ if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);else if(G.phase==='snow')updSnow(dt);else if(G.phase==='tree')updTree(dt);else if(G.phase==='ice')updIce(dt);if(G.phase!=='tree'&&!ttb.hidden){ttb.hidden=true;tpan.hidden=true}{const tbn=!ttb.hidden?ttb.offsetHeight+8:0;if(tbn!==LTB)resize()}
+ P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online()||G.phase==='snow'||G.phase==='tree'||G.phase==='ice');
  const TR=G.phase==='tree'&&!(G.fin&&G.fin.t>3.2&&G.fin.t<9.5);bx.setTransform(1,0,0,1,0,0);if(!TR)bx.drawImage(bg,0,0);
  let sx=0,sy=0;if(tremor>0){tremor=Math.max(0,tremor-dt);if(((clock*30)|0)%2){sx=Math.round(rnd(-1,1));sy=Math.round(rnd(-1,1))}}if(shake>0){shake=Math.max(0,shake-dt*15);sx=Math.round(rnd(-shake,shake));sy=Math.round(rnd(-shake,shake))}
  bx.setTransform(1,0,0,1,OX+sx,OY+sy);if(!TR)aurora();
- if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else if(G.phase==='snow')drawSnow();else if(G.phase==='tree')drawTree();else drawIdle();
+ if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else if(G.phase==='snow')drawSnow();else if(G.phase==='tree')drawTree();else if(G.phase==='ice')drawIce();else drawIdle();
  fx(dt);bx.setTransform(1,0,0,1,0,0);if(G.phase!=='tree'||(G.fin&&G.fin.t>3.2))snowfall(dt);
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  if(W<H&&W<700)T('Telefonu yan çevirirsen daha rahat oynarsın',VW/2,VH+(BH-VH)/2-8,5,'G');
@@ -1134,13 +1247,13 @@ requestAnimationFrame(frame);
 
 /* ---------- girdi ---------- */
 let down=false;
-cv.addEventListener('pointerdown',e=>{au();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=toL(e);if(G.phase==='snow')return snowDown(e,x,y);if(G.phase==='tree')return treeDown(e,x,y);down=true;
+cv.addEventListener('pointerdown',e=>{au();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=toL(e);if(G.phase==='ice')return iceDown(e,x,y);if(G.phase==='snow')return snowDown(e,x,y);if(G.phase==='tree')return treeDown(e,x,y);down=true;
  if(G.phase==='collect')digStart(x,y);else if(G.phase==='shape')drawStart(x,y);else if(G.phase==='throw'&&!G.ball&&!G.res&&mine(G.p))G.aim={sx:x,sy:y,x,y}});
-cv.addEventListener('pointermove',e=>{if(G.phase==='snow'||G.phase==='tree'){const[x,y]=toL(e);return G.phase==='tree'?treeMove(e,x,y):snowMove(e,x,y)}if(!down)return;const[x,y]=toL(e);if(G.phase==='shape')drawMove(x,y);else if(G.phase==='throw'&&G.aim&&mine(G.p)){G.aim.x=x;G.aim.y=y}});
+cv.addEventListener('pointermove',e=>{if(G.phase==='ice'){const[x,y]=toL(e);return iceMove(e,x,y)}if(G.phase==='snow'||G.phase==='tree'){const[x,y]=toL(e);return G.phase==='tree'?treeMove(e,x,y):snowMove(e,x,y)}if(!down)return;const[x,y]=toL(e);if(G.phase==='shape')drawMove(x,y);else if(G.phase==='throw'&&G.aim&&mine(G.p)){G.aim.x=x;G.aim.y=y}});
 const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')drawEnd();else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
-const up2=e=>{if(G.phase==='snow')snowUp(e);else if(G.phase==='tree')treeUp(e);up()};cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
+const up2=e=>{if(G.phase==='ice')iceUp(e);else if(G.phase==='snow')snowUp(e);else if(G.phase==='tree')treeUp(e);up()};cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!ov.hidden&&document.activeElement.tagName==='INPUT'){const b=document.activeElement.id==='code'?$('bJoin'):ov.querySelector('button');if(b)b.click()}});
-if(QS.get("test"))window.KT={get L(){return{sc,OX,OY}},say,birdVisit:()=>birdVisit(),startTree,tOp,doOp,get T3(){return T3},startSnow,act,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
+if(QS.get("test"))window.KT={get L(){return{sc,OX,OY}},startIce,get IG(){return IG},say,birdVisit:()=>birdVisit(),startTree,tOp,doOp,get T3(){return T3},startSnow,act,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
 menu();
 }
 </script>
