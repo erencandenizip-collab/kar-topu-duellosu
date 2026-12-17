@@ -195,10 +195,13 @@ const ballsFor=p=>p>=.8?3:p>=.5?2:p>=.3?1:0;
 const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').join('')+'</div>';
 
 /* ---------- menü ---------- */
-let GAME=['snow','tree','ice','hang','wrd'].includes(saved('kt8-game'))?saved('kt8-game'):'war';
-const gameTabs=()=>'<div class="tabs" role="tablist"><button role="tab" id="gW" aria-selected="'+(GAME==='war')+'">Kar Savaşı</button><button role="tab" id="gS" aria-selected="'+(GAME==='snow')+'">Kardan Adam</button><button role="tab" id="gT" aria-selected="'+(GAME==='tree')+'">Yılbaşı Ağacı</button><button role="tab" id="gI" aria-selected="'+(GAME==='ice')+'">Dev Kartopu</button><button role="tab" id="gH" aria-selected="'+(GAME==='hang')+'">Asmaca</button><button role="tab" id="gK" aria-selected="'+(GAME==='wrd')+'">Kelime Buzu</button></div>';
+let GAME=['snow','tree','ice','hang','wrd','one'].includes(saved('kt8-game'))?saved('kt8-game'):'war';
+const gameTabs=()=>'<div class="tabs" role="tablist"><button role="tab" id="gW" aria-selected="'+(GAME==='war')+'">Kar Savaşı</button><button role="tab" id="gS" aria-selected="'+(GAME==='snow')+'">Kardan Adam</button><button role="tab" id="gT" aria-selected="'+(GAME==='tree')+'">Yılbaşı Ağacı</button><button role="tab" id="gI" aria-selected="'+(GAME==='ice')+'">Dev Kartopu</button><button role="tab" id="gH" aria-selected="'+(GAME==='hang')+'">Asmaca</button><button role="tab" id="gK" aria-selected="'+(GAME==='wrd')+'">Kelime Buzu</button><button role="tab" id="gO" aria-selected="'+(GAME==='one')+'">Tek Kafa</button></div>';
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  if(GAME==='tree'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN YILBAŞI AĞACI</h1><p><b>Kazanan yok, kaybeden yok.</b> Sadece siz, bir ağaç, şömine ve tıkırdayan bir müzik kutusu.</p><p class="sub" style="font-size:15px">Süsleri kendiniz yapıyorsunuz, ışıkları parmağınızla çiziyorsunuz, ağaç her süste bir nota çalıyor. Sonunda yıldızı birlikte takıp hediyeleri açıyorsunuz.</p>'+treeRules()+
+ '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
+ ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
+ if(GAME==='one'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN TEK KAFASI</h1><p><b>Rakip yok, tek bir soru var: ne kadar aynı kafadasınız?</b></p><p class="sub" style="font-size:15px">Kurallar: Aynı soruya ikiniz de gizlice cevap yazarsınız. Cevaplar tutarsa kardan adamınız bir parça kazanır. Az tutan çift kahveyi beraber ısmarlar, çok tutan çift kahveyi beraber içer.</p><p class="sub">2 oyuncu · birlikte · 10 soru</p>'+oneRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
  if(GAME==='wrd'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KELİME BUZU</h1><p><b>Aynı gizli kelime, iki oyuncu, altı hak.</b> Önce bulan kazanır.</p><p class="sub" style="font-size:15px">Kurallar: 5 harfli kelime havuzdan rastgele gelir. Renklere bakarak tahmin edin. 3 turun sonunda puanı düşük olan kahveyi ısmarlar. “Klavye yanlış bastı” bahanesi geçersizdir.</p><p class="sub">2 oyuncu · yarış · 3 tur · 6 hak</p>'+wrdRules()+
@@ -221,12 +224,12 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  '<div class="btns"><button id="bOn">İki bilgisayardan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();
  if(QS.get('oda'))onlineMenu()}
-function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree');$('gI').onclick=f('ice');$('gH').onclick=f('hang');$('gK').onclick=f('wrd')}
-function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='hang'?'Sırayla tahmin edin, kelime havuzdan rastgele gelir.':GAME==='wrd'?'Sırayla tahmin edin, telefonu birbirinize verin.':GAME==='snow'||GAME==='ice'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
+function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree');$('gI').onclick=f('ice');$('gH').onclick=f('hang');$('gK').onclick=f('wrd');$('gO').onclick=f('one')}
+function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='hang'?'Sırayla tahmin edin, kelime havuzdan rastgele gelir.':GAME==='wrd'?'Sırayla tahmin edin, telefonu birbirinize verin.':GAME==='one'?'Sırayla gizlice yazın, yazan kişi ekranı göstermesin.':GAME==='snow'||GAME==='ice'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
  '<label><span><i class="sq" style="background:'+C.r+'"></i>1. oyuncu</span><input id="n0" maxlength="12" placeholder="İsim 1"></label><label><span><i class="sq" style="background:'+C.t+'"></i>2. oyuncu</span><input id="n1" maxlength="12" placeholder="İsim 2"></label></div>'+
  '<div class="btns"><button id="bGo">Başla</button><button id="bBack" class="ghost">Geri</button></div>';
  $('n0').value=saved('kt8-n0');$('n1').value=saved('kt8-n1');$('bBack').onclick=menu;
- $('bGo').onclick=()=>{au();MODE='local';me=-1;P.forEach((p,i)=>{const v=$('n'+i).value.trim();save('kt8-n'+i,v);p.name=v||'İsim '+(i+1)});if(GAME==='snow')return snowIntro();if(GAME==='tree')return treeIntro();if(GAME==='ice')return iceIntro();if(GAME==='hang'){ov.hidden=true;return startHang()}if(GAME==='wrd'){ov.hidden=true;return startWrd()}ov.hidden=true;jingle([523,659,784,1046]);newGameLocal()}}
+ $('bGo').onclick=()=>{au();MODE='local';me=-1;P.forEach((p,i)=>{const v=$('n'+i).value.trim();save('kt8-n'+i,v);p.name=v||'İsim '+(i+1)});if(GAME==='snow')return snowIntro();if(GAME==='tree')return treeIntro();if(GAME==='ice')return iceIntro();if(GAME==='hang'){ov.hidden=true;return startHang()}if(GAME==='wrd'){ov.hidden=true;return startWrd()}if(GAME==='one'){ov.hidden=true;return startOne()}ov.hidden=true;jingle([523,659,784,1046]);newGameLocal()}}
 function onlineMenu(){const c=(QS.get('oda')||'').toUpperCase();
  card.innerHTML='<h2>İki bilgisayardan</h2><p class="sub">Biriniz oda kurar, diğeri kodla katılır.</p>'+
  '<label style="margin:12px 0 6px">Adın<input id="me" maxlength="12" placeholder="İsim"></label>'+
@@ -269,10 +272,10 @@ function join(name,code){isHost=false;me=1;MODE='online';P[1].name=name;
  transport(PFX+code,t=>{setNet(t);send({t:'hello',name})},null,m=>{MODE='local';dialog('<h2>Olmadı</h2><p>'+esc(m)+'</p>','Geri',onlineMenu)})}
 function setNet(t){net=t;t.on(onMsg)}
 const send=o=>{if(net)net.send(o)};
-function onMsg(m){if(!m||typeof m!=='object')return;const o=1-me;if(m.t==='tsnap'){ov.hidden=true;startTree(m.s);return}if(m.t==='top'){if(G.phase==='tree'&&Array.isArray(m.op))tOp(m.op,true);return}if(snowMsg(m))return;if(iceMsg(m))return;if(hangMsg(m))return;if(wMsg(m))return;
+function onMsg(m){if(!m||typeof m!=='object')return;const o=1-me;if(m.t==='tsnap'){ov.hidden=true;startTree(m.s);return}if(m.t==='top'){if(G.phase==='tree'&&Array.isArray(m.op))tOp(m.op,true);return}if(snowMsg(m))return;if(iceMsg(m))return;if(hangMsg(m))return;if(wMsg(m))return;if(kMsg(m))return;
  switch(m.t){
- case 'hello':if(!isHost)return;P[1].name=String(m.name||'İsim 2').slice(0,12);send({t:'names',n:[P[0].name,P[1].name],g:GAME});jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else if(GAME==='hang'){ready=[false,false];readyDialog('<p class="sub">KARDAN ADAM ASMACA</p><h2>Kelimeler hazır, kardan adam da!</h2>'+hangRules(),'Hazırım')}else if(GAME==='wrd'){ready=[false,false];readyDialog('<p class="sub">KELİME BUZU</p><h2>Harfler dondu, kelime hazır!</h2>'+wrdRules(),'Hazırım')}else newRoundOnline(true);break;
- case 'names':P[0].name=String(m.n[0]).slice(0,12);P[1].name=String(m.n[1]).slice(0,12);GAME=['snow','tree','ice','hang','wrd'].includes(m.g)?m.g:'war';jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else if(GAME==='hang'){ready=[false,false];readyDialog('<p class="sub">KARDAN ADAM ASMACA</p><h2>Kelimeler hazır, kardan adam da!</h2>'+hangRules(),'Hazırım')}else if(GAME==='wrd'){ready=[false,false];readyDialog('<p class="sub">KELİME BUZU</p><h2>Harfler dondu, kelime hazır!</h2>'+wrdRules(),'Hazırım')}break;
+ case 'hello':if(!isHost)return;P[1].name=String(m.name||'İsim 2').slice(0,12);send({t:'names',n:[P[0].name,P[1].name],g:GAME});jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else if(GAME==='hang'){ready=[false,false];readyDialog('<p class="sub">KARDAN ADAM ASMACA</p><h2>Kelimeler hazır, kardan adam da!</h2>'+hangRules(),'Hazırım')}else if(GAME==='wrd'){ready=[false,false];readyDialog('<p class="sub">KELİME BUZU</p><h2>Harfler dondu, kelime hazır!</h2>'+wrdRules(),'Hazırım')}else if(GAME==='one'){ready=[false,false];readyDialog('<p class="sub">TEK KAFA</p><h2>Bakalım ne kadar aynı kafadasınız!</h2>'+oneRules(),'Hazırım')}else newRoundOnline(true);break;
+ case 'names':P[0].name=String(m.n[0]).slice(0,12);P[1].name=String(m.n[1]).slice(0,12);GAME=['snow','tree','ice','hang','wrd','one'].includes(m.g)?m.g:'war';jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else if(GAME==='hang'){ready=[false,false];readyDialog('<p class="sub">KARDAN ADAM ASMACA</p><h2>Kelimeler hazır, kardan adam da!</h2>'+hangRules(),'Hazırım')}else if(GAME==='wrd'){ready=[false,false];readyDialog('<p class="sub">KELİME BUZU</p><h2>Harfler dondu, kelime hazır!</h2>'+wrdRules(),'Hazırım')}else if(GAME==='one'){ready=[false,false];readyDialog('<p class="sub">TEK KAFA</p><h2>Bakalım ne kadar aynı kafadasınız!</h2>'+oneRules(),'Hazırım')}break;
  case 'round':applyRound(m);break;
  case 'balls':P[o].balls=(Array.isArray(m.rds)?m.rds:[]).slice(0,3).map(Number);if(G.phase==='wait'){ov.hidden=true;step()}break;
  case 'aim':if(G.phase==='throw'&&G.p===o&&!G.ball)G.aim=m.a;break;
@@ -313,7 +316,7 @@ function gameOver(){G={phase:'idle'};over=true;fin.hidden=true;const[a,b]=P;let 
  if(online())readyDialog(h,'Rövanş');else dialog(h,'Rövanş',newGameLocal)}
 function readyDialog(h,btn){dialog(h,btn,()=>{ready[me]=true;send({t:'ready'});
  if(!checkReady())dialog('<h2 class="blink">'+nm(1-me)+' bekleniyor…</h2><p class="sub">O da hazır deyince devam edeceğiz.</p>')})}
-function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[false,false];if(GAME==='snow')startSnowOnline();else if(GAME==='tree')startTreeOnline();else if(GAME==='ice')startIceOnline();else if(GAME==='hang'){if(G.phase==='hang')hangNextOnline();else startHangOnline()}else if(GAME==='wrd'){if(G.phase==='wrd')wNextOnline();else startWrdOnline()}else newRoundOnline(over)}return true}
+function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[false,false];if(GAME==='snow')startSnowOnline();else if(GAME==='tree')startTreeOnline();else if(GAME==='ice')startIceOnline();else if(GAME==='hang'){if(G.phase==='hang')hangNextOnline();else startHangOnline()}else if(GAME==='wrd'){if(G.phase==='wrd')wNextOnline();else startWrdOnline()}else if(GAME==='one')startOneOnline();else newRoundOnline(over)}return true}
 
 /* ---------- 4. oyun: dev kartopu yarışı ---------- */
 const BALL_T=20;
@@ -530,6 +533,53 @@ function drawWrd(){const g=G;
  else if(g.st==='play'){const pp=wMe();T((WTRY-g.b[pp].length)+' hak',160,92,8,'c')}
  // buz kristali süsü
  for(let i=0;i<6;i++){const an=i/6*TAU+clock*.3;px(160+Math.cos(an)*9,128+Math.sin(an)*9,2,2,'c')}px(159,127,3,3,'w')}
+/* ---------- 7. oyun: tek kafa ---------- */
+const KQ=['Kış denince aklına gelen ilk şey','Bir renk','Pazar kahvaltısında olmazsa olmaz','Bir meyve','Yılbaşı gecesi yenen bir şey','Sıcak bir içecek','Bir hayvan','Tatil için bir şehir','Sinemada yenen bir şey','Bir mevsim','Kardan adamın burnu','Bir çiçek','Sabah ilk yapılan şey','Bir süper güç','Yağmurlu bir günde yapılacak şey','Bir tatlı','Mutfakta en çok kullanılan eşya','Bir sayı (1 ile 10 arası)','Denize gidince ilk yapılan şey','Bir film türü','Pizzaya konan bir malzeme','Bir müzik aleti','Evde en sevilen oda','Bir duygu','Romantik bir yer','Bir oyun','Kahvenin yanına bir şey','Uykudan önce yapılan şey','Bir gezegen','Bir spor','Yılbaşı ağacına takılan bir şey','Bir meslek','Bir ülke','Bir hafta günü','Bir sebze','Çantada mutlaka olan bir şey','Çorba çeşidi','Bir kuş','Hediye olarak alınacak bir şey','Kışın giyilen bir şey','Bir masal kahramanı','Pikniğe götürülen bir şey','Bir şekil','Bir dondurma çeşidi','Doğum gününde olan bir şey','Bir içecek','Telefonda en çok kullanılan uygulama türü','Bir mobilya','Yıldızlı bir gecede yapılacak şey','İlk buluşmada gidilecek yer'];
+const KROUNDS=10,KMAX=10;
+function kNorm(s){return String(s||'').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]/g,'').replace(/\s+/g,' ').trim()}
+function kSame(a,b){const x=kNorm(a),y=kNorm(b);return!!x&&(x===y||x.replace(/ /g,'')===y.replace(/ /g,''))}
+function kRes(a,b){const z=String.fromCharCode(97,351,107),za=kNorm(a)===z,zb=kNorm(b)===z;
+ if(za&&!zb)return{m:true,s:[b,b]};if(zb&&!za)return{m:true,s:[a,a]};return{m:za&&zb||kSame(a,b),s:[a,b]}}
+function startOne(q){pops=[];parts=[];shake=0;round=0;over=false;ready=[false,false];
+ if(!q){const ix=KQ.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=(R()*(i+1))|0;[ix[i],ix[j]]=[ix[j],ix[i]]}q=ix.slice(0,KROUNDS)}
+ G={phase:'one',r:0,q,m:0,st:'ask',ans:[null,null],show:null,t:0,hist:[],fx:0};kAsk()}
+function kAsk(){const g=G;g.st='ask';g.ans=[null,null];g.show=null;g.t=0;if(online()&&g.pend&&g.pend[g.r]!=null)g.ans[1-me]=g.pend[g.r];
+ if(online())return kInput(me);kInput(0)}
+function kInput(p){const g=G,q=KQ[g.q[g.r]];
+ dialog('<p class="sub">Soru '+(g.r+1)+' / '+KROUNDS+(online()?'':' · '+nm(p)+' yazıyor')+'</p><h2>'+esc(q)+'</h2><p class="sub">'+(online()?'Aklına gelen ilk şeyi yaz. '+nm(1-me)+' de aynı anda yazıyor.':nm(1-p)+' bakmasın! Aklına gelen ilk şeyi yaz.')+'</p><label style="margin:8px 0 4px">Cevabın<input id="kI" '+(online()?'':'type="password" ')+'maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="sub" id="kE" style="color:var(--r)"></p>','Gönder',()=>kSubmit(p,$('kI').value));
+ const i=$('kI');setTimeout(()=>i.focus(),80);i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('dlgb').click()}})}
+function kSubmit(p,v){const g=G;v=String(v||'').trim().slice(0,20);if(!kNorm(v)){kInput(p);$('kE').textContent='Bir şey yazmalısın.';return}
+ g.ans[p]=v;
+ if(online()){send({t:'ka',r:g.r,w:v});if(g.ans[1-p]==null)dialog('<p class="sub">Soru '+(g.r+1)+' / '+KROUNDS+'</p><h2 class="blink">'+nm(1-p)+' düşünüyor…</h2><p class="sub">Senin cevabın gizli, ikiniz de yazınca açılacak.</p>');else kReveal();return}
+ if(p===0)kInput(1);else kReveal()}
+function kReveal(){const g=G;if(g.st!=='ask')return;ov.hidden=true;const r=kRes(g.ans[0],g.ans[1]);g.st='show';g.show=r;g.t=0;g.fx=1;g.hist.push(r.m);
+ if(r.m){g.m++;jingle([659,784,1046,1318]);pops.push({x:220,y:150,t:0,txt:'Aynı kafa!',col:'l',sz:10})}else{beep(300,.2,.04,200)}}
+function kNext(){const g=G;if(g.r+1>=KROUNDS)return kFinal();g.r++;kAsk()}
+function kFinal(){const g=G,m=g.m;g.st='end';
+ const t=m>=9?['Tek kafa değil, tek beyin. Kahveyi aynı anda ısmarlamaya kalkıp kavga edersiniz.','Bu uyumla kahveyi tek bardaktan iki pipetle içmeniz gerekiyor.']:m>=6?['Gayet iyi bir uyum. Kahveyi ortak alın, şekeri ayrı koyun.','Kardan adamınız gururlu. Kahve sırası düşünmeden ilk "ben" diyende.']:m>=3?['Yarı yarıya aynı kafa. Kahveyi kim ısmarlayacak sorusuna da farklı cevap verirsiniz.','Kardan adam biraz yarım kaldı. Telafi için bir kahve daha lazım.']:['Bu sefer kafalar farklı yerdeydi. Barışma kahvesini ikiniz de ısmarlayın.','Kardan adam üşüdü. Kahveler sizden, rövanş da.'];
+ const h='<p class="sub">TEK KAFA</p><h1>'+m+' / '+KROUNDS+' aynı cevap</h1><p>'+esc(pick(t))+'</p><div class="row">'+g.hist.map(x=>'<span class="pill" style="min-width:0;padding:4px 8px">'+(x?'✓':'·')+'</span>').join('')+'</div>';
+ g.final=1;if(online())readyDialog(h,'Tekrar oyna');else dialog(h,'Tekrar oyna',()=>startOne())}
+function kMsg(m){const g=G;
+ if(m.t==='kstart'){startOne(Array.isArray(m.q)?m.q.map(x=>x|0).filter(x=>x>=0&&x<KQ.length).slice(0,KROUNDS):null);return true}
+ if(m.t==='ka'){if(g.phase==='one'&&(m.r|0)>g.r){(g.pend=g.pend||{})[m.r|0]=String(m.w||'').slice(0,20);return true}if(g.phase==='one'&&g.st==='ask'&&(m.r|0)===g.r){g.ans[1-me]=String(m.w||'').slice(0,20);if(g.ans[me]!=null)kReveal()}return true}
+ return false}
+function startOneOnline(){const ix=KQ.map((_,i)=>i);for(let i=ix.length-1;i>0;i--){const j=(R()*(i+1))|0;[ix[i],ix[j]]=[ix[j],ix[i]]}const q=ix.slice(0,KROUNDS);send({t:'kstart',q});startOne(q)}
+function oneRules(){return'<ol><li><b>Soru.</b> Ekrana "Bir meyve" ya da "Pazar kahvaltısında olmazsa olmaz" gibi bir soru gelir.</li><li><b>Gizli cevap.</b> İkiniz de birbirinizi görmeden aklınıza gelen ilk şeyi yazarsınız. Aynı cihazda oynarken diğeri bakmaz.</li><li><b>Kardan adam.</b> Aynı cevap verdiğiniz her soruda ortak kardan adamınıza bir parça eklenir. 10 soruda kaç kez aynı kafada olduğunuzu görün.</li></ol>'}
+function updOne(dt){const g=G;g.fx=Math.max(0,g.fx-dt);if(g.st==='show'){g.t+=dt;if(g.t>3.2){g.st='wait';kNext()}}}
+function wrapT(s,n){const w=String(s).split(' '),L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n){if(c)L.push(c);c=x}else c=(c+' '+x).trim()});if(c)L.push(c);return L}
+function drawOne(){const g=G,m=g.m;
+ px(-OX,GY,BW,BH,'w');for(let x=-OX;x<BW;x+=4)px(x,GY+((x>>2)&1),2,1,'G');
+ const X=70,base=GY-1;let rs=[];if(m>=1)rs=[17];if(m>=2)rs=[17,13];if(m>=3)rs=[17,13,9];
+ if(rs.length){const d={hat:m>=8?(m>=10?'noel':'top'):'none',scarf:m>=7?'sr':'none',btn:m>=5?3:0,arms:m>=6?1:0};manAtX(X,base,rs.map(r=>r*1.35),d,1.35,m<4)}
+ else{px(X-16,base-3,32,4,'G');px(X-10,base-6,20,3,'w')}
+ if(m>=9){for(let i=0;i<5;i++){const a=clock*1.5+i*1.26,hx=X+Math.cos(a)*34,hy=base-60+Math.sin(a)*10;px(hx-2,hy,2,2,'p');px(hx+1,hy,2,2,'p');px(hx-2,hy+1,5,2,'p');px(hx-1,hy+3,3,1,'p');px(hx,hy+4,1,1,'p')}}
+ T('Soru '+Math.min(g.r+1,KROUNDS)+'/'+KROUNDS,6,8,8,'w','left');T('Aynı cevap: '+m,RX(),8,8,'y','right');
+ for(let i=0;i<KROUNDS;i++){const x=160-(KROUNDS-1)*6+i*12,h=g.hist[i];px(x-3,20,7,7,h===true?'l':h===false?'D':'d')}
+ const q=KQ[g.q[g.r]]||'';wrapT(q,26).forEach((l,i)=>T(l,215,48+i*13,10,'w'));
+ if(g.show){const s=g.show.s,ok=g.show.m,sh=g.fx?Math.round(Math.sin(g.fx*40)*2):0;
+  for(let p=0;p<2;p++){const cx=p?268:162;T(P[p].name,cx,90,8,'G');px(cx-44,100,88,22,ok?'g':'d');T(String(s[p]).toLocaleUpperCase('tr-TR'),cx+(ok?0:sh),111,10,'w')}
+  T(ok?'AYNI KAFA!':'Farklı kafalar…',215,138,10,ok?'l':'o')}
+ else if(g.st==='ask')T('Cevaplar bekleniyor…',215,118,8,'G')}
 /* ---------- 1. aşama: kar toplama (yukarıdan) ---------- */
 const SPD=50,WARN=22,warnK=rem=>rem<WARN?cl(1-rem/WARN):0;
 const FC=8,FR=4,CW=36,CH=28,TARGET=500,FX=(VW-FC*CW)/2,FY=44;
@@ -1347,12 +1397,12 @@ function drawTree(){const g=G,f=g.fin;
 /* ---------- döngü ---------- */
 let last=performance.now(),fdt=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);fdt=dt;last=now;clock+=dt;
- if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);else if(G.phase==='snow')updSnow(dt);else if(G.phase==='tree')updTree(dt);else if(G.phase==='ice')updIce(dt);else if(G.phase==='hang')updHang(dt);else if(G.phase==='wrd')updWrd(dt);if(G.phase!=='hang'&&G.phase!=='wrd'&&!hkb.hidden)hkb.hidden=true;if(G.phase!=='tree'&&!ttb.hidden){ttb.hidden=true;tpan.hidden=true}{const tbn=resH();if(tbn!==LTB)resize()}
- P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online()||G.phase==='snow'||G.phase==='tree'||G.phase==='ice'||G.phase==='hang'||G.phase==='wrd');
+ if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);else if(G.phase==='snow')updSnow(dt);else if(G.phase==='tree')updTree(dt);else if(G.phase==='ice')updIce(dt);else if(G.phase==='hang')updHang(dt);else if(G.phase==='wrd')updWrd(dt);else if(G.phase==='one')updOne(dt);if(G.phase!=='hang'&&G.phase!=='wrd'&&!hkb.hidden)hkb.hidden=true;if(G.phase!=='tree'&&!ttb.hidden){ttb.hidden=true;tpan.hidden=true}{const tbn=resH();if(tbn!==LTB)resize()}
+ P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online()||G.phase==='snow'||G.phase==='tree'||G.phase==='ice'||G.phase==='hang'||G.phase==='wrd'||G.phase==='one');
  const TR=G.phase==='tree'&&!(G.fin&&G.fin.t>3.2&&G.fin.t<9.5);bx.setTransform(1,0,0,1,0,0);if(!TR)bx.drawImage(bg,0,0);
  let sx=0,sy=0;if(tremor>0){tremor=Math.max(0,tremor-dt);if(((clock*30)|0)%2){sx=Math.round(rnd(-1,1));sy=Math.round(rnd(-1,1))}}if(shake>0){shake=Math.max(0,shake-dt*15);sx=Math.round(rnd(-shake,shake));sy=Math.round(rnd(-shake,shake))}
  bx.setTransform(1,0,0,1,OX+sx,OY+sy);if(!TR)aurora();
- if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else if(G.phase==='snow')drawSnow();else if(G.phase==='tree')drawTree();else if(G.phase==='ice')drawIce();else if(G.phase==='hang')drawHang();else if(G.phase==='wrd')drawWrd();else drawIdle();
+ if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else if(G.phase==='snow')drawSnow();else if(G.phase==='tree')drawTree();else if(G.phase==='ice')drawIce();else if(G.phase==='hang')drawHang();else if(G.phase==='wrd')drawWrd();else if(G.phase==='one')drawOne();else drawIdle();
  fx(dt);bx.setTransform(1,0,0,1,0,0);if(G.phase!=='tree'||(G.fin&&G.fin.t>3.2))snowfall(dt);
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  if(W<H&&W<700)T('Telefonu yan çevirirsen daha rahat oynarsın',VW/2,VH+(BH-VH)/2-8,5,'G');
@@ -1367,7 +1417,7 @@ cv.addEventListener('pointermove',e=>{if(G.phase==='ice'){const[x,y]=toL(e);retu
 const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')drawEnd();else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
 const up2=e=>{if(G.phase==='ice')iceUp(e);else if(G.phase==='snow')snowUp(e);else if(G.phase==='tree')treeUp(e);up()};cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!ov.hidden&&document.activeElement.tagName==='INPUT'){const b=document.activeElement.id==='code'?$('bJoin'):ov.querySelector('button');if(b)b.click()}});
-if(QS.get("test"))window.KT={wKey:k=>wKey(k),wScore,startWrd,get L(){return{sc,OX,OY}},hangGuess:l=>hangGuess(l),hwords:()=>hwords(),startIce,iceTap:o=>iceTap(o),say,birdVisit:()=>birdVisit(),startTree,tOp,doOp,get T3(){return T3},startSnow,act,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
+if(QS.get("test"))window.KT={kSubmit:(p,v)=>kSubmit(p,v),startOne,wKey:k=>wKey(k),wScore,startWrd,get L(){return{sc,OX,OY}},hangGuess:l=>hangGuess(l),hwords:()=>hwords(),startIce,iceTap:o=>iceTap(o),say,birdVisit:()=>birdVisit(),startTree,tOp,doOp,get T3(){return T3},startSnow,act,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
 menu();
 }
 </script>
