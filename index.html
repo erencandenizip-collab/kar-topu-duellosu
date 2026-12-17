@@ -731,7 +731,7 @@ function tbtn(lbl,fn,cls){const b=document.createElement('button');b.textContent
 function toolUI(){_toolUI();const tb=!ttb.hidden?ttb.offsetHeight+8:0;if(tb!==LTB)resize()}
 function _toolUI(){ttb.innerHTML='';const g=G;if(!g||g.phase!=='tree'||g.fin){ttb.hidden=true;return}ttb.hidden=false;
  if(g.tool==='hand'){tbtn('Süs yap',ornEditor);tbtn('Hazır süsler',()=>catPanel('tree'));tbtn('Ağaç ışığı',()=>{g.tool='light';toolUI()});tbtn('Spot ışık',spotPanel);tbtn('Hediye',giftPanel);if(!T3.star)tbtn('Yıldız',()=>{g.tool='star';g.ban={txt:'İkiniz de basılı tutun!',t:2};toolUI()});tbtn('Çal',playMelody,'alt');{const n=(T3.cats||[]).length,b=tbtn('Kedi sahiplen '+n+'/5',()=>{if((T3.cats||[]).length<5)catNamePanel(-1)},'alt');b.disabled=n>=5}if(T3.star)tbtn('Fotoğraf',takePhoto,'alt')}
- else if(g.tool==='place'){const s=document.createElement('span');s.textContent='Ağaçta bir yere dokun';ttb.appendChild(s);tbtn('Vazgeç',()=>{g.tool='hand';g.pend=null;g.ghost=null;toolUI()},'ghost')}
+ else if(g.tool==='place'){const s=document.createElement('span');s.textContent='Basılı tutup sürükle, bırakınca yerleşir';ttb.appendChild(s);tbtn('Vazgeç',()=>{g.tool='hand';g.pend=null;g.ghost=null;toolUI()},'ghost')}
  else if(g.tool==='light'||g.tool==='rlight'){tbtn('Tip: '+(LST.find(q=>q[0]===(g.lst||'mini'))||LST[0])[1],lightPanel,'ghost');LCOLS.forEach((c,i)=>{const b=tbtn('',()=>{g.lcol=i;toolUI()},'chip');b.style.background=c==='rb'?'linear-gradient(90deg,#ffcd75,#b13e53,#73eff7,#a7f070)':c==='ts'?'repeating-linear-gradient(135deg,#ffcd75 0 3px,#ef7d57 3px 5px)':c==='ss'?'repeating-linear-gradient(135deg,#f4f4f4 0 3px,#94b0c2 3px 5px)':C[c];if(c==='ts'||c==='ss'){b.title=c==='ts'?'Altın sim':'Gümüş sim'}b.setAttribute('aria-pressed',g.lcol===i);b.setAttribute('aria-label','Işık rengi '+(i+1))});
   tbtn(['Sabit','Sırayla','Kayan','Pırıl'][T3.blink],()=>doOp(['blink',(T3.blink+1)%4]),'alt');tbtn('Geri al',()=>{const mine2=T3.lit.filter(s=>s.by===(online()?me:'L'));const l=mine2[mine2.length-1];if(l)doOp(['undo',l.id])},'ghost');tbtn('Bitti',()=>{g.tool='hand';toolUI()})}
  else if(g.tool==='star'){const s=document.createElement('span');s.textContent=online()?'Ekrana basılı tut, '+P[1-me].name+' de tutsun':'İkiniz de ekrana basılı tutun';ttb.appendChild(s);tbtn('Vazgeç',()=>{g.tool='hand';g.hold=[0,0];if(online())doOp(['hold',0]);toolUI()},'ghost')}}
@@ -842,7 +842,7 @@ function giftPanel(){const gf={wrap:'r',rib:'y',paper:'ayi',by:online()?me:0};co
 /* girdi */
 function ornAt(x,y){for(let i=T3.orn.length-1;i>=0;i--){const o=T3.orn[i],r=(o.s||1)===2?12:6;if(Math.abs(x-o.x)<=r&&Math.abs(y-o.y)<=r)return o}return null}
 function treeDown(e,x,y){const g=G;if(g.fin||!tpan.hidden)return;g.ptr[e.pointerId]={x,y,t:clock,lp:null};
- if(g.tool==='place'){const p=g.pend;if(p.s===2?y>FLOOR+16:!inTree(x,y,3)){g.ban={txt:p.s===2?'Odada bir yere koy':'Ağacın üstüne koy',t:1.2};return}doOp(['orn',{id:nid(),by:online()?me:0,sh:p.sh,b:p.b,px:p.px,glow:p.glow,sv:p.sv,fx:p.fx,s:p.s||1,x:Math.round(x),y:Math.round(p.fx==='ayakli'?Math.max(y,FLOOR+3):y),note:p.note}]);g.pend=null;g.ghost=null;g.tool='hand';toolUI();return}
+ if(g.tool==='place'){g.plc=e.pointerId;g.ghost=[x,y-(e.pointerType==='touch'?14:0)];return}
  if(g.tool==='light'||g.tool==='rlight'){const room=g.tool==='rlight'?1:0;g.draw={id:nid(),by:online()?me:'L',c:LCOLS[g.lcol],st:g.lst||'mini',pts:[],pid:e.pointerId,room};const mp=room?(litOk(x,y,1)?[Math.round(x),Math.round(y),1]:null):wrapPt(x,y);if(mp)g.draw.pts.push(mp);else g.ban={txt:room?'Ev ışığı ağacın dışına':'Ağaç ışığı ağacın üstüne',t:1.2};return}
  if(g.tool==='star'){if(online()){g.hold[me]=1;doOp(['hold',1])}else g.hold=[Object.keys(g.ptr).length>=1?1:0,Object.keys(g.ptr).length>=2?1:0];return}
  const o=ornAt(x,y);if(o){g.ptr[e.pointerId].lp={o,t:clock};return}
@@ -854,10 +854,11 @@ function treeDown(e,x,y){const g=G;if(g.fin||!tpan.hidden)return;g.ptr[e.pointer
  const ct=(g.cats||[]).find(c=>!c.j&&Math.abs(x-c.x)<10&&Math.abs(y-((c.fy||FLOOR-1)-5))<10);if(ct&&!(T3.cn||[])[g.cats.indexOf(ct)]){catNamePanel(g.cats.indexOf(ct));return}if(ct){ct.purr=2.2;if(ct.mode!=='mantel'&&ct.mode!=='stare'){ct.mode='sit';ct.pal=null}ct.t=3;for(let i=0;i<3;i++)g.hearts.push({x:ct.x+rnd(-6,6),y:(ct.fy||FLOOR-1)-12,t:-i*.2});noise(.6,180,.15);return}
  if(inTree(x,y)){noise(.12,3500,.08);tone(noteOf(y),'bell',0,.02);const tch={x,y,t:clock,by:online()?me:'p'+e.pointerId};
   if(online()){if(isHost){g.touches.push(tch);checkGold()}else send({t:'top',op:['tt',x,y]})}else{g.touches.push(tch);checkGold()}}}
-function treeMove(e,x,y){const g=G,q=g.ptr[e.pointerId];if(g.tool==='place')g.ghost=[x,y];if(!q)return;q.x=x;q.y=y;
+function placeAt(x,y){const g=G,p=g.pend;if(!p)return;if(p.s===2?y>FLOOR+16:!inTree(x,y,3)){g.ban={txt:p.s===2?'Odada bir yere bırak':'Ağacın üstüne bırak',t:1.2};noise(.05,900,.05);return}doOp(['orn',{id:nid(),by:online()?me:0,sh:p.sh,b:p.b,px:p.px,glow:p.glow,sv:p.sv,fx:p.fx,s:p.s||1,x:Math.round(x),y:Math.round(p.fx==='ayakli'?Math.max(y,FLOOR+3):y),note:p.note}]);g.pend=null;g.ghost=null;g.tool='hand';toolUI()}
+function treeMove(e,x,y){const g=G,q=g.ptr[e.pointerId];if(g.tool==='place'&&(g.plc===e.pointerId||e.pointerType==='mouse'))g.ghost=[x,y-(e.pointerType==='touch'?14:0)];if(!q)return;q.x=x;q.y=y;
  if(g.draw&&g.draw.pid===e.pointerId){const pts=g.draw.pts,l=pts[pts.length-1],mp=g.draw.room?(litOk(x,y,1)?[Math.round(x),Math.round(y),1]:null):wrapPt(x,y);if(!mp)return;if(!l||Math.hypot(mp[0]-l[0],mp[1]-l[1])>=4){pts.push(mp);if(pts.length>=2)litHearts(g.draw,pts.length-1)}}
  if(q.lp&&Math.hypot(x-q.lp.o.x,y-q.lp.o.y)>6)q.lp=null}
-function treeUp(e){const g=G,q=g.ptr[e.pointerId];delete g.ptr[e.pointerId];if(!q)return;
+function treeUp(e){const g=G,q=g.ptr[e.pointerId];delete g.ptr[e.pointerId];if(g.tool==='place'&&g.plc===e.pointerId){g.plc=null;if(g.ghost&&e.type!=='pointercancel')placeAt(g.ghost[0],g.ghost[1]);return}if(!q)return;
  if(g.draw&&g.draw.pid===e.pointerId){const d=g.draw;g.draw=null;if(d.pts.length>=2){delete d.pid;doOp(['lit',d])}}
  if(g.tool==='star'){if(online()){g.hold[me]=0;doOp(['hold',0])}else g.hold=[Object.keys(g.ptr).length>=1?1:0,Object.keys(g.ptr).length>=2?1:0]}
  if(q.lp&&clock-q.lp.t<.6){const o=q.lp.o;if((o.s||1)===1)tone(noteOf(o.y),o.sh);else beep(1175,.05,.03);g.note={o,t:3};o.bump=.4}}
