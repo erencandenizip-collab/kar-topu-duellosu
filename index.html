@@ -638,7 +638,7 @@ function drawSnow(){const g=G;
   const rs=o.sz.map(c=>c==='B'?17:c==='O'?13:9);manAt(x-13,66,rs,{hat:o.hat,scarf:o.scarf,btn:o.btn,arms:o.arms},.52);
   px(x+2,16,1,50,'d');let iy=21;const ic=(fn)=>{fn(x+16,iy);iy+=12};
   if(o.hat!=='none')ic((a,b)=>hatAt(o.hat,a,b+3,.75));if(o.scarf!=='none')ic((a,b)=>scarfAt(o.scarf,a-1,b-2,8,.8));if(o.btn)ic((a,b)=>{for(let k=0;k<o.btn;k++)px(a-5+k*4,b-1,3,3,'k');});if(o.arms)ic((a,b)=>armsAt(a,b+2,1,.6));if(iy===21)T('sade',x+16,24,6,'G');
-  T(o.sz.join('·'),x+16,63,6,'y');px(x-28,69,Math.round(56*f),3,f>.5?'l':f>.25?'y':'o')});
+  {const rr=o.sz.map(c=>c==='B'?4:c==='O'?3:2);let cx0=x+16-Math.round((rr.reduce((a,b)=>a+b*2+2,0)-2)/2);rr.forEach(r=>{sball(cx0+r,64-r+2,r);cx0+=r*2+2})}px(x-28,69,Math.round(56*f),3,f>.5?'l':f>.25?'y':'o')});
  // HUD
  T('Gece '+shopNight,6,7,8,'w','left');const s=Math.ceil(g.t);T(s+' sn',160,7,8,s<=10&&((clock*4)|0)%2?'o':'w');T('KASA '+g.coins,RX(),7,8,'y','right');
  T(P[0].name+(online()&&me===0?' (sen)':'')+' · TOP',62,188,6,P[0].ui);T(P[1].name+(online()&&me===1?' (sen)':'')+' · SÜS',268,182,6,P[1].ui);
