@@ -152,7 +152,8 @@ let bg=document.createElement('canvas');
 function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr|0;cv.height=H*dpr|0;
  const tb=resH(),HE=Math.max(120,H-tb);sc=Math.min(W/VW,HE/VH);if(sc>=2)sc=Math.floor(sc);BW=Math.ceil(W/sc);BH=Math.ceil(H/sc);buf.width=BW;buf.height=BH;buf.style.width=(BW*sc)+'px';buf.style.height=(BH*sc)+'px';OX=(BW-VW)>>1;OY=Math.max(0,Math.floor((HE/sc-VH)/2));LTB=tb;makeBg()}
 let LTB=0;function resH(){for(const id of['ttb','hkb']){const e=document.getElementById(id);if(e&&!e.hidden)return e.offsetHeight+8}return 0}
-const px=(x,y,w,h,c)=>{bx.fillStyle=C[c]||c;bx.fillRect(Math.round(x),Math.round(y),w,h)};
+let PXC=null;const px=(x,y,w,h,c)=>{const t=PXC||bx;t.fillStyle=C[c]||c;t.fillRect(Math.round(x),Math.round(y),w,h)};
+const LC={};function layer(name,fn){const k=BW+'x'+BH+'x'+OX+'x'+OY;let L=LC[name];if(!L||L.k!==k){const c=document.createElement('canvas');c.width=BW;c.height=BH;const g=c.getContext('2d');g.setTransform(1,0,0,1,OX,OY);const sv=PXC;PXC=g;try{fn(g)}finally{PXC=sv}L=LC[name]={k,c}}bx.drawImage(L.c,-OX,-OY)}
 const RX=()=>Math.min(VW-6,Math.floor(VW+OX-44/sc));
 const toL=e=>[e.clientX/sc-OX,e.clientY/sc-OY];
 function makeBg(){bg.width=BW;bg.height=BH;const g=bg.getContext('2d'),f=(x,y,w,h,c)=>{g.fillStyle=C[c]||c;g.fillRect(x+OX,y+OY,w,h)};
@@ -197,7 +198,8 @@ try{document.fonts.load('700 10px Num','0123456789%');document.fonts.load('700 1
 
 /* ---------- metin kuyruğu (net piksel yazı) ---------- */
 function T(s,x,y,size,col,al='center',a=1){TQ.push([s,x,y,size,col,al,a])}
-function flushText(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textBaseline='middle';
+let TQK='';function flushText(){let k=cv.width+'|'+sc+'|'+OX+'|'+OY;for(const q of TQ)k+='|'+q[0]+'~'+Math.round(q[1]*2)+'~'+Math.round(q[2]*2)+'~'+q[3]+q[4]+q[5]+'~'+Math.round(q[6]*20);if(k===TQK){TQ=[];return}TQK=k;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textBaseline='middle';
  TQ.forEach(([s,x,y,size,col,al,a])=>{const X=(OX+x)*sc,Y=(OY+y)*sc,o=Math.max(1,sc*.5);ctx.globalAlpha=a;ctx.font='700 '+Math.round(size*sc)+'px Num,"Pixelify Sans",monospace';ctx.textAlign=al;
   if(col!=='k'){ctx.fillStyle=C.k;ctx.fillText(s,X+o,Y+o);ctx.fillText(s,X-o*.6,Y);ctx.fillText(s,X,Y-o*.6)}ctx.fillStyle=C[col]||col;ctx.fillText(s,X,Y)});ctx.globalAlpha=1;TQ=[]}
 
@@ -812,8 +814,10 @@ function hudTop(i,label,t){T(P[i].name,6,8,9,P[i].ui,'left');T(label+' · TUR '+
  const s=Math.max(0,Math.ceil(t));T(s+' sn',RX(),10,12,s<=3&&((clock*4)|0)%2?'o':'w','right')}
 const flakes=Array.from({length:70},()=>({x:R(),y:R(),s:rnd(8,22),z:R()<.25?2:1,w:rnd(0,TAU)}));
 function snowfall(dt){flakes.forEach(f=>{if(!calm){f.y+=f.s*dt/BH;f.w+=dt;if(f.y>1){f.y=0;f.x=R()}}bx.globalAlpha=f.z>1?.95:.55+(f.s-8)/40;bx.fillStyle=C.w;bx.fillRect(Math.round(f.x*BW+Math.sin(f.w)*2),Math.round(f.y*BH),f.z,f.z)});bx.globalAlpha=1}
-let AUS=null;function aurora(){if(!AUS){AUS=[['#a7f070','#38b764'],['#73eff7','#3b5dc9'],['#c38cff','#5d275d']].map(([c1,c2])=>{const c=document.createElement('canvas');c.width=1;c.height=26;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,26);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.25,c1);gr.addColorStop(.55,c2);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,1,26);return c})}
- for(let x=-OX;x<BW-OX;x++){const y=Math.round(10+Math.sin(x/28+clock*.4)*6+Math.sin(x/9+clock*.2)*2),a=.18+.14*Math.sin(x/17+clock*.7)+.08*Math.sin(x/5-clock);bx.globalAlpha=Math.max(0,a);const k=(Math.sin(x/60+clock*.15)+1)/2;bx.drawImage(AUS[k<.6?0:k<.85?1:2],x,y)}bx.globalAlpha=1}
+let AUS=null,AUC=null,AUT=-1;function aurora(){if(!AUC||AUC.width!==BW){AUC=document.createElement('canvas');AUC.width=BW;AUC.height=48;AUT=-1}
+ const st=Math.floor(clock*12);if(st!==AUT){AUT=st;const c=AUC.getContext('2d');c.setTransform(1,0,0,1,OX,0);c.clearRect(-OX,0,BW,48);auroraDraw(c)}bx.drawImage(AUC,-OX,0)}
+function auroraDraw(c){if(!AUS){AUS=[['#a7f070','#38b764'],['#73eff7','#3b5dc9'],['#c38cff','#5d275d']].map(([c1,c2])=>{const c=document.createElement('canvas');c.width=1;c.height=26;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,26);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.25,c1);gr.addColorStop(.55,c2);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,1,26);return c})}
+ for(let x=-OX;x<BW-OX;x++){const y=Math.round(10+Math.sin(x/28+clock*.4)*6+Math.sin(x/9+clock*.2)*2),a=.18+.14*Math.sin(x/17+clock*.7)+.08*Math.sin(x/5-clock);c.globalAlpha=Math.max(0,a);const k=(Math.sin(x/60+clock*.15)+1)/2;c.drawImage(AUS[k<.6?0:k<.85?1:2],x,y)}c.globalAlpha=1}
 function fx(dt){pops=pops.filter(p=>(p.t+=dt)<1.2);parts=parts.filter(p=>(p.life-=dt)>0);
  parts.forEach(p=>{p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;px(p.x,p.y,p.s,p.s,p.col)});
  pops.forEach(p=>T(p.txt,p.x,p.y-p.t*18,p.sz,p.col,'center',cl(1.2-p.t)))}
@@ -1195,24 +1199,26 @@ function takePhoto(){const g=G,keep=g.tool;const sc2=3,w=VW*sc2,h=(VH+22)*sc2,c=
  const d=new Date();x.fillText(P[0].name+' & '+P[1].name+' · '+d.toLocaleDateString('tr-TR'),w/2,(VH+11)*sc2);
  try{const a=document.createElement('a');a.download='bizim-agacimiz.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();pops.push({x:160,y:90,t:0,txt:'Fotoğraf kaydedildi',col:'l',sz:9})}catch(e){}g.tool=keep}
 /* çizim */
-function drawRoom(){px(-OX,-OY,BW,BH,'d');for(let x=-OX;x<BW;x+=12)px(x,-OY,5,FLOOR+OY,'n');px(-OX,FLOOR-30,BW,2,'B');
- // pencere
- {const X0=6,Y0=12,W0=92,H0=92,ix=X0+3,iy=Y0+3,iw=W0-6,ih=H0-6;px(X0,Y0,W0,H0,'B');px(X0+1,Y0+1,W0-2,1,'L');px(ix,iy,iw,ih,'k');bx.save();bx.beginPath();bx.rect(ix,iy,iw,ih);bx.clip();px(ix,iy,iw,ih,'n');px(ix,iy,iw,22,'d');
+function roomStatic(){px(-OX,-OY,BW,BH,'d');for(let x=-OX;x<BW;x+=12)px(x,-OY,5,FLOOR+OY,'n');px(-OX,FLOOR-30,BW,2,'B');
+ {const X0=6,Y0=12,W0=92,H0=92,ix=X0+3,iy=Y0+3,iw=W0-6,ih=H0-6;px(X0,Y0,W0,H0,'B');px(X0+1,Y0+1,W0-2,1,'L');px(ix,iy,iw,ih,'k');
+  px(ix,iy,iw,ih,'n');px(ix,iy,iw,22,'d');
   for(let k=0;k<12;k++)px(ix+((k*29)%iw),iy+((k*17)%40),1,1,(k%3)?'G':'y');px(ix+iw-20,iy+8,8,8,'w');px(ix+iw-18,iy+10,2,2,'G');
   for(let x=ix;x<ix+iw;x++){const h=Math.round(56+Math.sin(x*.12)*4);px(x,iy+h,1,ih-h,'D')}
   for(let x=ix;x<ix+iw;x++){const h=Math.round(66+Math.sin(x*.07+1)*3);px(x,iy+h,1,ih-h,'G')}px(ix,iy+ih-10,iw,10,'w');
   for(let k=0;k<5;k++){const tx=ix+8+k*17,th=10+(k%3)*4,ty=iy+66;for(let r=0;r<th;r++)px(tx-Math.floor(r/2.5),ty-th+r,Math.floor(r/2.5)*2+1,1,'t')}
   for(let x=ix;x<ix+44;x++)px(x,iy+56+Math.round((x-ix)*.12),1,2,'B');px(ix+30,iy+55,8,1,'w');
+ }
+ px(258,104,56,62,'r');for(let y=106;y<166;y+=5)for(let x=258+((y/5)%2?0:4);x<314;x+=9)px(x,y,8,1,'v');px(254,100,64,5,'L');px(270,122,32,44,'k');
+ px(-OX,FLOOR,BW,BH,'B');for(let x=-OX;x<BW;x+=16)px(x,FLOOR,1,BH,'k');px(-OX,FLOOR,BW,1,'L');px(96,FLOOR+2,128,10,'r');px(100,FLOOR+4,120,6,'p');px(96,FLOOR+2,128,1,'o')}
+function drawRoom(){layer('room',roomStatic);
+ {const X0=6,Y0=12,W0=92,H0=92,ix=X0+3,iy=Y0+3,iw=W0-6,ih=H0-6;bx.save();bx.beginPath();bx.rect(ix,iy,iw,ih);bx.clip();
   drawSnowman(ix+66,iy+ih-9);drawVisitor();
   for(let i=0;i<26;i++){const fx2=(i*37+clock*6*(1+i%3))%iw,fy=(i*53+clock*(12+i%5*3))%ih;px(ix+fx2,iy+fy,1,1,'w')}bx.restore();
   px(X0+W0/2-1,iy,3,ih,'B');px(ix,iy+ih/2-1,iw,3,'B');px(X0-3,Y0+H0,W0+6,4,'L');px(X0-3,Y0+H0,W0+6,1,'y')}
- // şömine
- px(258,104,56,62,'r');for(let y=106;y<166;y+=5)for(let x=258+((y/5)%2?0:4);x<314;x+=9)px(x,y,8,1,'v');px(254,100,64,5,'L');px(270,122,32,44,'k');
  for(let i=0;i<10;i++){const fh=8+Math.abs(Math.sin(clock*8+i*1.7))*10,fx2=273+i*3;px(fx2,166-fh,3,fh,i%3?'o':'y');px(fx2+1,166-fh*.5,1,fh*.5,'y')}px(272,162,28,4,'B');
- drawCage();drawSwitch();drawCandles(0);drawGlobe(fdt);if(!G.fin&&(T3.sm||0)<1){const o=T3.sm||0;T3.sm=Math.min(1,o+fdt/480);if(Math.floor(o*20)!==Math.floor(T3.sm*20)){saveTree();if(T3.sm>=1)pops.push({x:52,y:112,t:0,txt:'Kardan adam tamam!',col:'w',sz:7})}}
- // zemin ve halı
- px(-OX,FLOOR,BW,BH,'B');for(let x=-OX;x<BW;x+=16)px(x,FLOOR,1,BH,'k');px(-OX,FLOOR,BW,1,'L');px(96,FLOOR+2,128,10,'r');px(100,FLOOR+4,120,6,'p');px(96,FLOOR+2,128,1,'o')}
-function drawTreeBody(){for(let y=TTOP;y<=TBASE;y++){const w=Math.round(hwAt(y));if(w<0)continue;const jag=((y*7)%5===0)?1:0;
+ drawCage();drawSwitch();drawCandles(0);drawGlobe(fdt);if(!G.fin&&(T3.sm||0)<1){const o=T3.sm||0;T3.sm=Math.min(1,o+fdt/480);if(Math.floor(o*20)!==Math.floor(T3.sm*20)){saveTree();if(T3.sm>=1)pops.push({x:52,y:112,t:0,txt:'Kardan adam tamam!',col:'w',sz:7})}}}
+function drawTreeBody(){layer('tbody',treeBodyStatic)}
+function treeBodyStatic(){for(let y=TTOP;y<=TBASE;y++){const w=Math.round(hwAt(y));if(w<0)continue;const jag=((y*7)%5===0)?1:0;
   px(TCX-w-jag,y,w*2+1+jag*2,1,'g');px(TCX+Math.round(w*.35),y,Math.round(w*.65)+jag,1,'t');
   TIERS.forEach(([a,b])=>{if(y>=b-2&&y<=b&&y<TBASE)px(TCX-w,y,w*2+1,1,'t')})}
  for(let i=0;i<60;i++){const y=TTOP+8+((i*29)%(TBASE-TTOP-8)),w=hwAt(y),x=TCX+((i*41)%Math.max(1,Math.floor(w*2)))-w;if(w>3)px(x,y,1,1,'l')}
@@ -1442,7 +1448,6 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);fdt=dt;last=now;clock
  bx.setTransform(1,0,0,1,OX+sx,OY+sy);if(!TR)aurora();
  if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else if(G.phase==='snow')drawSnow();else if(G.phase==='tree')drawTree();else if(G.phase==='ice')drawIce();else if(G.phase==='hang')drawHang();else if(G.phase==='wrd')drawWrd();else if(G.phase==='one')drawOne();else drawIdle();if(G.phase==='tree'&&!(T3&&T3.night))roomGrade();
  fx(dt);bx.setTransform(1,0,0,1,0,0);if(G.phase!=='tree'||(G.fin&&G.fin.t>3.2))snowfall(dt);
- ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  if(W<H&&W<700)T('Telefonu yan çevirirsen daha rahat oynarsın',VW/2,VH+(BH-VH)/2-8,5,'G');
  flushText();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
