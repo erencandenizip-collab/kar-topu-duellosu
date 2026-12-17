@@ -201,7 +201,7 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  if(GAME==='tree'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN YILBAŞI AĞACI</h1><p><b>Kazanan yok, kaybeden yok.</b> Sadece siz, bir ağaç, şömine ve tıkırdayan bir müzik kutusu.</p><p class="sub" style="font-size:15px">Süsleri kendiniz yapıyorsunuz, ışıkları parmağınızla çiziyorsunuz, ağaç her süste bir nota çalıyor. Sonunda yıldızı birlikte takıp hediyeleri açıyorsunuz.</p>'+treeRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
- if(GAME==='one'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN TEK KAFASI</h1><p><b>Rakip yok. İki farklı kelimeden başlayıp aynı kelimede buluşmaya çalışıyorsunuz.</b></p><p class="sub" style="font-size:15px">Kurallar: Bir kategori gelir, ikiniz de gizlice bir şey yazarsınız. Tutmazsa iki kelimenin ortasını bulmaya çalışırsınız. Az denemede buluşan çift kahveyi beraber içer, buluşamayan beraber ısmarlar.</p><p class="sub">2 oyuncu · birlikte · 5 kategori · 8 deneme</p>'+oneRules()+
+ if(GAME==='one'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN TEK KAFASI</h1><p><b>Rakip yok. İki farklı kelimeden başlayıp aynı kelimede buluşmaya çalışıyorsunuz.</b></p><p class="sub" style="font-size:15px">Kurallar: Bir kategori gelir, ikiniz de gizlice bir şey yazarsınız. Tutmazsa iki kelimenin ortasını bulmaya çalışırsınız. Az denemede buluşan çift kahveyi beraber içer, buluşamayan beraber ısmarlar.</p><p class="sub">2 oyuncu · birlikte · 5 kategori · 4 deneme</p>'+oneRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
  if(GAME==='wrd'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KELİME BUZU</h1><p><b>Aynı gizli kelime, iki oyuncu, altı hak.</b> Önce bulan kazanır.</p><p class="sub" style="font-size:15px">Kurallar: 5 harfli kelime havuzdan rastgele gelir. Renklere bakarak tahmin edin. 3 turun sonunda puanı düşük olan kahveyi ısmarlar. “Klavye yanlış bastı” bahanesi geçersizdir.</p><p class="sub">2 oyuncu · yarış · 3 tur · 6 hak</p>'+wrdRules()+
@@ -535,7 +535,7 @@ function drawWrd(){const g=G;
  for(let i=0;i<6;i++){const an=i/6*TAU+clock*.3;px(160+Math.cos(an)*9,128+Math.sin(an)*9,2,2,'c')}px(159,127,3,3,'w')}
 /* ---------- 7. oyun: tek kafa ---------- */
 const KQ=['Hayvanlar','Yiyecekler','Şehirler','Kış','Renkler','Meslekler','Ev eşyaları','Spor','Müzik','Tatil','Duygular','İçecekler','Meyveler','Filmler ve diziler','Doğa','Okul','Yılbaşı','Mutfak','Ulaşım','Giysiler','Tatlılar','Masallar','Deniz','Romantik şeyler','Hobiler'];
-const KROUNDS=5,KTRY=8;
+const KROUNDS=5,KTRY=4;
 function kNorm(s){return String(s||'').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]/g,'').replace(/\s+/g,' ').trim()}
 function kSame(a,b){const x=kNorm(a),y=kNorm(b);return!!x&&(x===y||x.replace(/ /g,'')===y.replace(/ /g,''))}
 function kZ(a){return kNorm(a)===String.fromCharCode(97,351,107)}
@@ -557,7 +557,7 @@ function kSubmit(p,v){const g=G;v=String(v||'').trim().slice(0,20);if(!kNorm(v))
  if(online()){send({t:'ka',k:kKey(),w:v});if(g.ans[1-p]==null)dialog('<p class="sub">Tur '+(g.r+1)+' · deneme '+(g.s+1)+'</p><h2 class="blink">'+nm(1-p)+' düşünüyor…</h2><p class="sub">Senin cevabın gizli, ikiniz de yazınca açılacak.</p>');else kReveal();return}
  if(p===0)kInput(1);else kReveal()}
 function kReveal(){const g=G;if(g.st!=='ask')return;ov.hidden=true;const r=kRes(g.ans[0],g.ans[1]);g.st='show';g.show=r;g.t=0;g.fx=1;g.chain.push(r.s);
- if(r.m){const pts=g.s<3?2:1;g.m+=pts;g.hist.push(g.s+1);jingle([659,784,1046,1318]);pops.push({x:215,y:150,t:0,txt:(g.s+1)+'. denemede ortak kelime!',col:'l',sz:9})}
+ if(r.m){const pts=g.s<2?2:1;g.m+=pts;g.hist.push(g.s+1);jingle([659,784,1046,1318]);pops.push({x:215,y:150,t:0,txt:(g.s+1)+'. denemede ortak kelime!',col:'l',sz:9})}
  else{beep(300,.2,.04,200);if(g.s+1>=KTRY){g.hist.push(0);pops.push({x:215,y:150,t:0,txt:'Bu kategori olmadı…',col:'o',sz:9})}}}
 function kNext(){const g=G,r=g.show;if(r.m||g.s+1>=KTRY){if(g.r+1>=KROUNDS)return kFinal();g.r++;g.s=0;g.chain=[]}else g.s++;kAsk()}
 function kFinal(){const g=G,ok=g.hist.filter(x=>x).length,tot=g.hist.reduce((a,x)=>a+(x||KTRY+1),0);g.st='end';
@@ -569,7 +569,7 @@ function kMsg(m){const g=G;
  if(m.t==='ka'){if(g.phase!=='one')return true;const k=m.k|0,w=String(m.w||'').slice(0,20);if(k>kKey()){g.pend[k]=w;return true}if(g.st==='ask'&&k===kKey()){g.ans[1-me]=w;if(g.ans[me]!=null)kReveal()}return true}
  return false}
 function startOneOnline(){const q=kShuf();send({t:'kstart',q});startOne(q)}
-function oneRules(){return'<ol><li><b>Kategori.</b> Ekrana "Hayvanlar" ya da "Tatil" gibi bir kategori gelir. İkiniz de gizlice o kategoriden bir şey yazarsınız.</li><li><b>Zincir.</b> Aynı şeyi yazmadıysanız iki kelime açılır. Şimdi ikisinin ortasında kalan bir kelime yazarsınız. Örneğin "deniz" ve "kedi" için "balık". Aynı kelimede buluşana kadar devam.</li><li><b>Kardan adam.</b> 8 denemede buluşursanız kardan adamınıza parça eklenir, ilk 3 denemede buluşursanız iki parça. Söylenmiş kelime tekrar söylenemez.</li></ol>'}
+function oneRules(){return'<ol><li><b>Kategori.</b> Ekrana "Hayvanlar" ya da "Tatil" gibi bir kategori gelir. İkiniz de gizlice o kategoriden bir şey yazarsınız.</li><li><b>Zincir.</b> Aynı şeyi yazmadıysanız iki kelime açılır. Şimdi ikisinin ortasında kalan bir kelime yazarsınız. Örneğin "deniz" ve "kedi" için "balık". Aynı kelimede buluşana kadar devam.</li><li><b>Kardan adam.</b> 4 denemede buluşursanız kardan adamınıza parça eklenir, ilk 2 denemede buluşursanız iki parça. Söylenmiş kelime tekrar söylenemez.</li></ol>'}
 function updOne(dt){const g=G;g.fx=Math.max(0,g.fx-dt);if(g.st==='show'){g.t+=dt;if(g.t>3.4){g.st='wait';kNext()}}}
 function wrapT(s,n){const w=String(s).split(' '),L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n){if(c)L.push(c);c=x}else c=(c+' '+x).trim()});if(c)L.push(c);return L}
 function drawOne(){const g=G,m=g.m;
