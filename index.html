@@ -217,12 +217,12 @@ function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight
  const tb=resH(),HE=Math.max(120,H-tb);sc=Math.min(W/VW,HE/VH);if(sc>=2)sc=Math.floor(sc);BW=Math.ceil(W/sc);BH=Math.ceil(H/sc);RS=Math.max(1,Math.min(RSMAX,Math.round(sc*dpr)));buf.width=BW*RS;buf.height=BH*RS;bx.imageSmoothingEnabled=false;buf.style.width=(BW*sc)+'px';buf.style.height=(BH*sc)+'px';[bgF,bgN,blm].forEach(e=>{e.style.width=(BW*sc)+'px';e.style.height=(BH*sc)+'px'});blm.width=Math.ceil(BW/4);blm.height=Math.ceil(BH/4);OX=(BW-VW)>>1;OY=Math.max(0,Math.floor((HE/sc-VH)/2));LM=Math.ceil(Math.max(BW,BH)*.22)+12;LTB=tb;makeBg()}
 let LTB=0;function resH(){for(const id of['ttb','hkb']){const e=document.getElementById(id);if(e&&!e.hidden)return e.offsetHeight+8}return 0}
 let PXC=null;const px=(x,y,w,h,c)=>{const t=PXC||bx;t.fillStyle=C[c]||c;t.fillRect(Math.round(x),Math.round(y),w,h)};
-let CAM={z:1,x:160,y:96},CAMON=false,CAMIN=false,LM=0;
-function camOn(){bx.translate(160,96);bx.scale(CAM.z,CAM.z);bx.translate(-CAM.x,-CAM.y);CAMON=true;CAMIN=true;bx.imageSmoothingEnabled=true}
+let CAM={z:1,x:160,y:96,tz:1},CAMON=false,CAMIN=false,LM=0;
+function camOn(){bx.translate(160,96);bx.scale(CAM.z,CAM.z);bx.translate(-CAM.x,-CAM.y);CAMON=true;CAMIN=true}
 function camHUD(fn){const sv=CAMON;bx.save();bx.setTransform(RS,0,0,RS,RS*OX,RS*OY);CAMON=false;try{fn()}finally{CAMON=sv;bx.restore()}}
 function scrK(a){camHUD(()=>{bx.globalAlpha=a;px(-OX,-OY,BW,BH,'k');bx.globalAlpha=1})}
 const LC={};function smooth(fn){const o=bx.imageSmoothingEnabled;bx.imageSmoothingEnabled=true;try{fn()}finally{bx.imageSmoothingEnabled=o}}
-function layer(name,fn,m=0,zq=1){const k=BW+'x'+BH+'x'+OX+'x'+OY+'x'+RS+'x'+m+'x'+zq;let L=LC[name];if(!L||L.k!==k){const c=document.createElement('canvas'),Z=RS*zq;c.width=Math.ceil((BW+2*m)*Z);c.height=Math.ceil((BH+2*m)*Z);const g=c.getContext('2d');g.setTransform(Z,0,0,Z,(OX+m)*Z,(OY+m)*Z);const sv=PXC;PXC=g;try{fn(g)}finally{PXC=sv}L=LC[name]={k,c}}if(zq!==1)smooth(()=>bx.drawImage(L.c,-OX-m,-OY-m,BW+2*m,BH+2*m));else bx.drawImage(L.c,-OX-m,-OY-m,BW+2*m,BH+2*m)}
+function layer(name,fn,m=0,zq=1){const k=BW+'x'+BH+'x'+OX+'x'+OY+'x'+RS+'x'+m+'x'+zq;let L=LC[name];if(!L||L.k!==k){const c=document.createElement('canvas'),Z=RS*zq;c.width=Math.ceil((BW+2*m)*Z);c.height=Math.ceil((BH+2*m)*Z);const g=c.getContext('2d');g.setTransform(Z,0,0,Z,(OX+m)*Z,(OY+m)*Z);const sv=PXC;PXC=g;try{fn(g)}finally{PXC=sv}L=LC[name]={k,c}}if(CAMON?Math.abs(CAM.z-zq)>.01:zq!==1)smooth(()=>bx.drawImage(L.c,-OX-m,-OY-m,BW+2*m,BH+2*m));else bx.drawImage(L.c,-OX-m,-OY-m,BW+2*m,BH+2*m)}
 const RX=()=>Math.min(VW-6,Math.floor(VW+OX-44/sc));
 const toL=e=>{let x=e.clientX/sc-OX,y=e.clientY/sc-OY;if(G.phase==='tree'&&CAMIN){x=(x-160)/CAM.z+CAM.x;y=(y-96)/CAM.z+CAM.y}return[x,y]};
 function makeBg(){
@@ -1346,7 +1346,7 @@ function treeUp(e){const g=G,q=g.ptr[e.pointerId];delete g.ptr[e.pointerId];if(g
  if(g.tool==='star'){if(online()){g.hold[me]=0;doOp(['hold',0])}else g.hold=[Object.keys(g.ptr).length>=1?1:0,Object.keys(g.ptr).length>=2?1:0]}
  if(q.lp&&clock-q.lp.t<.6){const o=q.lp.o;if((o.s||1)===1)tone(noteOf(o.y),o.sh);else beep(1175,.05,.03);g.note={o,t:3};o.bump=.4}}
 /* güncelleme */
-function updTree(dt){const g=G;{const foc=g.tool==='light'||g.tool==='star'||(g.tool==='place'&&g.pend&&(g.pend.s||1)===1)||(g.draw&&!g.draw.room),nc=QS.get('nocam'),tz=g.fin||nc?1:foc?1.24:.8,ty=g.fin||nc?96:foc?90:100,k=1-Math.exp(-dt*4);CAM.z+=(tz-CAM.z)*k;CAM.y+=(ty-CAM.y)*k;CAM.x+=(160-CAM.x)*k}updCanary(dt);updVisitor(dt);if(g.ban)g.ban.t-=dt;g.goldCd=Math.max(0,g.goldCd-dt);g.hearts=g.hearts.filter(h=>(h.t+=dt)<1.4);if(g.note&&(g.note.t-=dt)<=0)g.note=null;
+function updTree(dt){const g=G;{const foc=g.tool==='light'||g.tool==='star'||(g.tool==='place'&&g.pend&&(g.pend.s||1)===1)||(g.draw&&!g.draw.room),nc=QS.get('nocam'),tz=g.fin||nc?1:foc?1.24:.8,ty=g.fin||nc?96:foc?90:100,k=1-Math.exp(-dt*4);CAM.tz=tz;CAM.z+=(tz-CAM.z)*k;CAM.y+=(ty-CAM.y)*k;CAM.x+=(160-CAM.x)*k}updCanary(dt);updVisitor(dt);if(g.ban)g.ban.t-=dt;g.goldCd=Math.max(0,g.goldCd-dt);g.hearts=g.hearts.filter(h=>(h.t+=dt)<1.4);if(g.note&&(g.note.t-=dt)<=0)g.note=null;
  T3.orn.forEach(o=>{if(o.bump)o.bump=Math.max(0,o.bump-dt);if(o.sw)o.sw=Math.max(0,o.sw-dt)});T3.gifts.forEach(q=>{if(q.sh)q.sh=Math.max(0,q.sh-dt)});if(g.purr)g.purr=Math.max(0,g.purr-dt);
  Object.entries(g.ptr).forEach(([id,q])=>{if(q.lp&&clock-q.lp.t>=.6){const o=q.lp.o;q.lp=null;doOp(['del',o.id])}});
  if(g.playing){const P2=g.playing;P2.t-=dt;if(P2.t<=0){const o=P2.seq[P2.i++];if(!o){g.playing=null}else{tone(noteOf(o.y),o.sh);o.bump=.35;P2.t=.3}}}
@@ -1398,14 +1398,14 @@ function roomStatic(){const g=PXC;let gr;
   g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(160,FLOOR+8,66,6.5,0,0,TAU);g.fill();
   gr=g.createLinearGradient(96,0,224,0);gr.addColorStop(0,'#a8324a');gr.addColorStop(.5,'#d14d63');gr.addColorStop(1,'#a8324a');g.fillStyle=gr;g.beginPath();g.ellipse(160,FLOOR+7,64,5.5,0,0,TAU);g.fill();
   g.strokeStyle='rgba(255,200,170,.55)';g.lineWidth=.6;g.setLineDash([1.6,1.2]);g.beginPath();g.ellipse(160,FLOOR+7,58,4.2,0,0,TAU);g.stroke();g.setLineDash([])}}
-function drawRoom(){layer('room',roomStatic,LM,1.35);
+function drawRoom(){layer('room',roomStatic,LM,CAM.tz||1);
  {const X0=6,Y0=12,W0=92,H0=92,ix=X0+3,iy=Y0+3,iw=W0-6,ih=H0-6;bx.save();bx.beginPath();bx.rect(ix,iy,iw,ih);bx.clip();
   drawSnowman(ix+66,iy+ih-9);drawVisitor();
   for(let i=0;i<26;i++){const fx2=(i*37+clock*6*(1+i%3))%iw,fy=(i*53+clock*(12+i%5*3))%ih;px(ix+fx2,iy+fy,1,1,'w')}bx.restore();
   vRR(X0+W0/2-1.5,iy,3,ih,1,'#7a4826');vRR(ix,iy+ih/2-1.5,iw,3,1,'#7a4826');vRR(X0-4,Y0+H0-.5,W0+8,4.5,1.5,'#b07a48');vRR(X0-4,Y0+H0-.5,W0+8,1.2,.6,'#e3b27c')}
  glowC(286,156,22,'o',.18);vRR(274,161,24,3.5,1.5,'#5a3018');vRR(278,159,18,3,1.5,'#6e3c1e');for(let i=0;i<7;i++){const fh=9+Math.abs(Math.sin(clock*7+i*1.7))*9,fx2=275+i*3.6,fw=3.2;const fg=bx.createLinearGradient(0,162-fh,0,162);fg.addColorStop(0,'rgba(255,220,120,0)');fg.addColorStop(.3,'#ffcf6a');fg.addColorStop(.75,'#ff8a3d');fg.addColorStop(1,'#e2462b');bx.fillStyle=fg;bx.beginPath();bx.moveTo(fx2-fw,162);bx.quadraticCurveTo(fx2-fw*.9,162-fh*.55,fx2+Math.sin(clock*5+i)*1.2,162-fh);bx.quadraticCurveTo(fx2+fw*.9,162-fh*.55,fx2+fw,162);bx.fill()}vE(286,161,9,2,'rgba(255,230,150,.6)');
  drawSwitch();drawCandles(0);drawGlobe(fdt);if(!G.fin&&(T3.sm||0)<1){const o=T3.sm||0;T3.sm=Math.min(1,o+fdt/480);if(Math.floor(o*20)!==Math.floor(T3.sm*20)){saveTree();if(T3.sm>=1)pops.push({x:52,y:112,t:0,txt:'Kardan adam tamam!',col:'w',sz:7})}}}
-function drawTreeBody(){layer('tbody',treeBodyStatic,0,1.35)}
+function drawTreeBody(){layer('tbody',treeBodyStatic,0,CAM.tz||1)}
 function treeBodyStatic(){const g=PXC;
  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(TCX+4,TBASE+2,64,4,0,0,TAU);g.fill();
  // gövde ve saksı
