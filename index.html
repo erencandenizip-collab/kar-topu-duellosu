@@ -336,19 +336,31 @@ function transport(id,onOpen,onConn,onErr){
   const t={send:o=>bc.postMessage({o,uid}),close:()=>bc.close(),on:f=>cb=f};bc.onmessage=e=>{if(e.data.uid!==uid&&cb)cb(e.data.o)};
   setTimeout(()=>{if(isHost){onOpen();onConn(t)}else onOpen(t)},50);return}
  if(typeof Peer==='undefined')return onErr('Bağlantı kütüphanesi yüklenemedi. Oyunu kendi sitesinden açtığından ve internete bağlı olduğundan emin ol.');
- const peer=isHost?new Peer(id):new Peer();let conn=null;
- const wrap=c=>{let cb=null;c.on('data',d=>cb&&cb(d));c.on('close',()=>lost());c.on('error',()=>lost());return{send:o=>{try{c.send(o)}catch(e){}},close:()=>{try{peer.destroy()}catch(e){}},on:f=>cb=f}};
- peer.on('error',e=>{if(e.type==='unavailable-id')onErr('Bu kod kullanımda, yeniden dene.');else if(e.type==='peer-unavailable')onErr('Bu kodla açık oda bulunamadı. Kodu kontrol et.');else if(!conn)onErr('Bağlantı kurulamadı ('+e.type+').');else lost()});
- peer.on('open',()=>{if(isHost){peer.on('connection',c=>{if(conn){c.close();return}conn=c;c.on('open',()=>onConn(wrap(c)))});onOpen()}
-  else{conn=peer.connect(id,{reliable:true});conn.on('open',()=>onOpen(wrap(conn)))}});
- net={send(){},close(){try{peer.destroy()}catch(e){}},on(){}}}
+ const peer=isHost?new Peer(id):new Peer();let conn=null,opened=false,linked=false,cb=null,grace=null,rt=null,closed=false;
+ const SOFT=['network','server-error','socket-error','socket-closed','disconnected'];
+ const W={send:o=>{try{if(conn&&conn.open)conn.send(o)}catch(e){}},close:()=>{closed=true;clearTimeout(grace);clearTimeout(rt);try{peer.destroy()}catch(e){}},on:f=>cb=f};
+ const fixSig=()=>{if(closed||peer.destroyed)return;if(peer.disconnected){try{peer.reconnect()}catch(e){}}};
+ const startGrace=()=>{if(closed||grace)return;grace=setTimeout(()=>{grace=null;if(!(conn&&conn.open))lost()},25000);if(!isHost)redial()};
+ const redial=()=>{clearTimeout(rt);if(closed||(conn&&conn.open))return;fixSig();if(!peer.disconnected&&!peer.destroyed){try{attach(peer.connect(id,{reliable:true}))}catch(e){}}rt=setTimeout(redial,3000)};
+ const attach=c=>{conn=c;c.on('data',d=>{if(c===conn&&cb)cb(d)});c.on('open',()=>{if(c!==conn)return;clearTimeout(grace);grace=null;clearTimeout(rt);if(!linked){linked=true;if(isHost)onConn(W);else onOpen(W)}});c.on('close',()=>{if(c===conn&&linked)startGrace()});c.on('error',()=>{if(c===conn&&linked)startGrace()})};
+ peer.on('disconnected',()=>{setTimeout(fixSig,800)});if(QS.get('test'))window.__C=()=>conn&&{cid:conn.cid,open:conn.open};
+ peer.on('error',e=>{if(SOFT.includes(e.type)){setTimeout(fixSig,1500);return}
+  if(e.type==='unavailable-id'){if(opened){setTimeout(fixSig,2500);return}return onErr('Bu kod kullanımda, yeniden dene.')}
+  if(e.type==='peer-unavailable'){if(linked){return}return onErr('Bu kodla açık oda bulunamadı. Kodu kontrol et.')}
+  if(!linked)onErr('Bağlantı kurulamadı ('+e.type+').');else startGrace()});
+ peer.on('open',()=>{if(opened){if(!isHost&&linked&&!(conn&&conn.open))redial();return}opened=true;
+  if(isHost){peer.on('connection',c=>{const old=conn;attach(c);if(old&&old!==c){try{old.close()}catch(e){}}});onOpen()}
+  else attach(peer.connect(id,{reliable:true}))});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||closed)return;fixSig();if(!isHost&&linked&&!(conn&&conn.open))redial()});
+ addEventListener('online',fixSig);
+ net={send(){},close(){W.close()},on(){}}}
 function host(name){isHost=true;me=0;MODE='online';P[0].name=name;const code=mkCode();
  card.innerHTML='<h2 class="blink">Oda kuruluyor…</h2><button id="bBack" class="ghost">Vazgeç</button>';$('bBack').onclick=cancel;
  transport(PFX+code,()=>{const link=location.origin+location.pathname+'?oda='+code;
   card.innerHTML='<p class="sub">Oda kodu</p><div class="big" style="letter-spacing:.15em">'+code+'</div><p>Bu kodu ya da bağlantıyı diğer oyuncuya gönder.</p><div class="link" id="lnk"></div>'+
-  '<p class="sub blink">Diğer oyuncu bekleniyor…</p><div class="btns"><button id="bCopy" class="alt">Bağlantıyı kopyala</button><button id="bBack" class="ghost">Vazgeç</button></div>';
+  '<p class="sub blink">Diğer oyuncu bekleniyor…</p><p class="sub" style="font-size:13px">Bağlantıyı göndermek için başka uygulamaya geçebilirsin, oda açık kalır.</p><div class="btns">'+(navigator.share?'<button id="bShare" class="alt">Davet gönder</button>':'')+'<button id="bCopy" class="'+(navigator.share?'ghost':'alt')+'">Bağlantıyı kopyala</button><button id="bBack" class="ghost">Vazgeç</button></div>';
   $('lnk').textContent=link;$('bBack').onclick=cancel;
-  $('bCopy').onclick=()=>{try{navigator.clipboard.writeText(link).then(()=>$('bCopy').textContent='Kopyalandı',()=>{})}catch(e){}}},
+  $('bCopy').onclick=()=>{try{navigator.clipboard.writeText(link).then(()=>$('bCopy').textContent='Kopyalandı',()=>{})}catch(e){}};if($('bShare'))$('bShare').onclick=()=>{navigator.share({title:'Kar Topu',text:'Oyuna gel! Oda kodu: '+code,url:link}).catch(()=>{})}},
  t=>setNet(t),m=>{MODE='local';dialog('<h2>Olmadı</h2><p>'+esc(m)+'</p>','Geri',onlineMenu)})}
 function cancel(){MODE='local';if(net)net.close();net=null;menu()}
 function join(name,code){isHost=false;me=1;MODE='online';P[1].name=name;
