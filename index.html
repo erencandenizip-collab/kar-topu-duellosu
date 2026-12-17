@@ -81,7 +81,9 @@ ol li::before{content:counter(s);position:absolute;left:8px;top:7px;width:24px;h
 #exov{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:rgba(26,28,44,.6);z-index:8}
 #gbuf{position:fixed;left:0;top:0;inset:auto;pointer-events:none;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated;z-index:0}#c{background:transparent;z-index:1}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;touch-action:manipulation}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}canvas{-webkit-touch-callout:none}
-#hkb{position:fixed;left:calc(max(6px,env(safe-area-inset-left)) + 88px);right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:4px;align-items:center}#hkb[hidden]{display:none}#hkb .hrow{display:flex;gap:4px;justify-content:center;width:100%}#hkb button{flex:0 1 38px;min-width:0;height:34px;min-height:0;padding:0;margin:0;font-size:16px;font-weight:700;background:var(--w);color:var(--k);border:2px solid var(--k);box-shadow:2px 2px 0 var(--k)}#hkb button.ok{background:#a7f070}#hkb button.no{background:#566c86;color:#94b0c2}#hkb button:disabled{cursor:default}#hkb button:disabled:not(.ok):not(.no){opacity:.55}#hkb .hwait{color:var(--y);font-weight:700;font-size:13px}
+#hkb{position:fixed;left:calc(max(6px,env(safe-area-inset-left)) + 88px);right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:4px;align-items:center}#hkb[hidden]{display:none}#hkb .hrow{display:flex;gap:4px;justify-content:center;width:100%}#hkb button{flex:0 1 38px;min-width:0;height:34px;min-height:0;padding:0;margin:0;font-size:16px;font-weight:700;background:var(--w);color:var(--k);border:2px solid var(--k);box-shadow:2px 2px 0 var(--k)}#hkb button.ok{background:#a7f070}#hkb button.no{background:#566c86;color:#94b0c2}
+#hkb button.mid{background:#ffcd75}
+#hkb button.wide{flex:0 1 62px;font-size:12px}#hkb button:disabled{cursor:default}#hkb button:disabled:not(.ok):not(.no){opacity:.55}#hkb .hwait{color:var(--y);font-weight:700;font-size:13px}
 #fs{position:fixed;right:max(6px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));z-index:7;width:34px;height:34px;min-height:0;padding:0;margin:0;background:rgba(26,28,44,.75);color:var(--y);border-width:2px;box-shadow:none;display:grid;place-items:center}#fs svg{width:18px;height:18px;display:block}#fsTip{position:fixed;right:max(6px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 40px);z-index:8;max-width:240px;background:var(--w);color:var(--k);border:3px solid var(--k);padding:8px 10px;font-size:14px;line-height:1.3;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
 #mus{position:fixed;left:max(6px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));z-index:7;width:36px;height:36px;min-height:0;padding:0;margin:0;background:rgba(26,28,44,.75);color:var(--y);border-width:2px;box-shadow:none;display:grid;place-items:center}
 #mus svg{width:20px;height:20px;shape-rendering:crispEdges}
@@ -193,10 +195,13 @@ const ballsFor=p=>p>=.8?3:p>=.5?2:p>=.3?1:0;
 const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').join('')+'</div>';
 
 /* ---------- menü ---------- */
-let GAME=['snow','tree','ice','hang'].includes(saved('kt8-game'))?saved('kt8-game'):'war';
-const gameTabs=()=>'<div class="tabs" role="tablist"><button role="tab" id="gW" aria-selected="'+(GAME==='war')+'">Kar Savaşı</button><button role="tab" id="gS" aria-selected="'+(GAME==='snow')+'">Kardan Adam</button><button role="tab" id="gT" aria-selected="'+(GAME==='tree')+'">Yılbaşı Ağacı</button><button role="tab" id="gI" aria-selected="'+(GAME==='ice')+'">Dev Kartopu</button><button role="tab" id="gH" aria-selected="'+(GAME==='hang')+'">Asmaca</button></div>';
+let GAME=['snow','tree','ice','hang','wrd'].includes(saved('kt8-game'))?saved('kt8-game'):'war';
+const gameTabs=()=>'<div class="tabs" role="tablist"><button role="tab" id="gW" aria-selected="'+(GAME==='war')+'">Kar Savaşı</button><button role="tab" id="gS" aria-selected="'+(GAME==='snow')+'">Kardan Adam</button><button role="tab" id="gT" aria-selected="'+(GAME==='tree')+'">Yılbaşı Ağacı</button><button role="tab" id="gI" aria-selected="'+(GAME==='ice')+'">Dev Kartopu</button><button role="tab" id="gH" aria-selected="'+(GAME==='hang')+'">Asmaca</button><button role="tab" id="gK" aria-selected="'+(GAME==='wrd')+'">Kelime Buzu</button></div>';
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  if(GAME==='tree'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN YILBAŞI AĞACI</h1><p><b>Kazanan yok, kaybeden yok.</b> Sadece siz, bir ağaç, şömine ve tıkırdayan bir müzik kutusu.</p><p class="sub" style="font-size:15px">Süsleri kendiniz yapıyorsunuz, ışıkları parmağınızla çiziyorsunuz, ağaç her süste bir nota çalıyor. Sonunda yıldızı birlikte takıp hediyeleri açıyorsunuz.</p>'+treeRules()+
+ '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
+ ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
+ if(GAME==='wrd'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KELİME BUZU</h1><p><b>Aynı gizli kelime, iki oyuncu, altı hak.</b> Önce bulan kazanır.</p><p class="sub" style="font-size:15px">Kurallar: 5 harfli kelime havuzdan rastgele gelir. Renklere bakarak tahmin edin. 3 turun sonunda puanı düşük olan kahveyi ısmarlar. “Klavye yanlış bastı” bahanesi geçersizdir.</p><p class="sub">2 oyuncu · yarış · 3 tur · 6 hak</p>'+wrdRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
  if(GAME==='hang'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KARDAN ADAM ASMACASI</h1><p><b>Her yanlış harfte güneş biraz daha yükselir, kardan adam biraz daha erir.</b></p><p class="sub" style="font-size:15px">Kurallar: Sırayla tahmin ediyorsunuz. Kelime her turda '+hwords().length+' kelimelik havuzdan rastgele geliyor, kimse seçemiyor. 4 turun sonunda puanı düşük olan kahveyi ısmarlar.</p><p class="sub">2 oyuncu · sırayla · 4 tur · 7 can</p>'+hangRules()+
@@ -216,12 +221,12 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  '<div class="btns"><button id="bOn">İki bilgisayardan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();
  if(QS.get('oda'))onlineMenu()}
-function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree');$('gI').onclick=f('ice');$('gH').onclick=f('hang')}
-function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='hang'?'Sırayla tahmin edin, kelime havuzdan rastgele gelir.':GAME==='snow'||GAME==='ice'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
+function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree');$('gI').onclick=f('ice');$('gH').onclick=f('hang');$('gK').onclick=f('wrd')}
+function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='hang'?'Sırayla tahmin edin, kelime havuzdan rastgele gelir.':GAME==='wrd'?'Sırayla tahmin edin, telefonu birbirinize verin.':GAME==='snow'||GAME==='ice'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
  '<label><span><i class="sq" style="background:'+C.r+'"></i>1. oyuncu</span><input id="n0" maxlength="12" placeholder="İsim 1"></label><label><span><i class="sq" style="background:'+C.t+'"></i>2. oyuncu</span><input id="n1" maxlength="12" placeholder="İsim 2"></label></div>'+
  '<div class="btns"><button id="bGo">Başla</button><button id="bBack" class="ghost">Geri</button></div>';
  $('n0').value=saved('kt8-n0');$('n1').value=saved('kt8-n1');$('bBack').onclick=menu;
- $('bGo').onclick=()=>{au();MODE='local';me=-1;P.forEach((p,i)=>{const v=$('n'+i).value.trim();save('kt8-n'+i,v);p.name=v||'İsim '+(i+1)});if(GAME==='snow')return snowIntro();if(GAME==='tree')return treeIntro();if(GAME==='ice')return iceIntro();if(GAME==='hang'){ov.hidden=true;return startHang()}ov.hidden=true;jingle([523,659,784,1046]);newGameLocal()}}
+ $('bGo').onclick=()=>{au();MODE='local';me=-1;P.forEach((p,i)=>{const v=$('n'+i).value.trim();save('kt8-n'+i,v);p.name=v||'İsim '+(i+1)});if(GAME==='snow')return snowIntro();if(GAME==='tree')return treeIntro();if(GAME==='ice')return iceIntro();if(GAME==='hang'){ov.hidden=true;return startHang()}if(GAME==='wrd'){ov.hidden=true;return startWrd()}ov.hidden=true;jingle([523,659,784,1046]);newGameLocal()}}
 function onlineMenu(){const c=(QS.get('oda')||'').toUpperCase();
  card.innerHTML='<h2>İki bilgisayardan</h2><p class="sub">Biriniz oda kurar, diğeri kodla katılır.</p>'+
  '<label style="margin:12px 0 6px">Adın<input id="me" maxlength="12" placeholder="İsim"></label>'+
@@ -264,10 +269,10 @@ function join(name,code){isHost=false;me=1;MODE='online';P[1].name=name;
  transport(PFX+code,t=>{setNet(t);send({t:'hello',name})},null,m=>{MODE='local';dialog('<h2>Olmadı</h2><p>'+esc(m)+'</p>','Geri',onlineMenu)})}
 function setNet(t){net=t;t.on(onMsg)}
 const send=o=>{if(net)net.send(o)};
-function onMsg(m){if(!m||typeof m!=='object')return;const o=1-me;if(m.t==='tsnap'){ov.hidden=true;startTree(m.s);return}if(m.t==='top'){if(G.phase==='tree'&&Array.isArray(m.op))tOp(m.op,true);return}if(snowMsg(m))return;if(iceMsg(m))return;if(hangMsg(m))return;
+function onMsg(m){if(!m||typeof m!=='object')return;const o=1-me;if(m.t==='tsnap'){ov.hidden=true;startTree(m.s);return}if(m.t==='top'){if(G.phase==='tree'&&Array.isArray(m.op))tOp(m.op,true);return}if(snowMsg(m))return;if(iceMsg(m))return;if(hangMsg(m))return;if(wMsg(m))return;
  switch(m.t){
- case 'hello':if(!isHost)return;P[1].name=String(m.name||'İsim 2').slice(0,12);send({t:'names',n:[P[0].name,P[1].name],g:GAME});jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else if(GAME==='hang'){ready=[false,false];readyDialog('<p class="sub">KARDAN ADAM ASMACA</p><h2>Kelimeler hazır, kardan adam da!</h2>'+hangRules(),'Hazırım')}else newRoundOnline(true);break;
- case 'names':P[0].name=String(m.n[0]).slice(0,12);P[1].name=String(m.n[1]).slice(0,12);GAME=['snow','tree','ice','hang'].includes(m.g)?m.g:'war';jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else if(GAME==='hang'){ready=[false,false];readyDialog('<p class="sub">KARDAN ADAM ASMACA</p><h2>Kelimeler hazır, kardan adam da!</h2>'+hangRules(),'Hazırım')}break;
+ case 'hello':if(!isHost)return;P[1].name=String(m.name||'İsim 2').slice(0,12);send({t:'names',n:[P[0].name,P[1].name],g:GAME});jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else if(GAME==='hang'){ready=[false,false];readyDialog('<p class="sub">KARDAN ADAM ASMACA</p><h2>Kelimeler hazır, kardan adam da!</h2>'+hangRules(),'Hazırım')}else if(GAME==='wrd'){ready=[false,false];readyDialog('<p class="sub">KELİME BUZU</p><h2>Harfler dondu, kelime hazır!</h2>'+wrdRules(),'Hazırım')}else newRoundOnline(true);break;
+ case 'names':P[0].name=String(m.n[0]).slice(0,12);P[1].name=String(m.n[1]).slice(0,12);GAME=['snow','tree','ice','hang','wrd'].includes(m.g)?m.g:'war';jingle([523,659,784,1046]);if(GAME==='snow'){ready=[false,false];snowIntroOnline()}else if(GAME==='tree'){ready=[false,false];treeIntroOnline()}else if(GAME==='ice'){ready=[false,false];iceIntroOnline()}else if(GAME==='hang'){ready=[false,false];readyDialog('<p class="sub">KARDAN ADAM ASMACA</p><h2>Kelimeler hazır, kardan adam da!</h2>'+hangRules(),'Hazırım')}else if(GAME==='wrd'){ready=[false,false];readyDialog('<p class="sub">KELİME BUZU</p><h2>Harfler dondu, kelime hazır!</h2>'+wrdRules(),'Hazırım')}break;
  case 'round':applyRound(m);break;
  case 'balls':P[o].balls=(Array.isArray(m.rds)?m.rds:[]).slice(0,3).map(Number);if(G.phase==='wait'){ov.hidden=true;step()}break;
  case 'aim':if(G.phase==='throw'&&G.p===o&&!G.ball)G.aim=m.a;break;
@@ -308,7 +313,7 @@ function gameOver(){G={phase:'idle'};over=true;fin.hidden=true;const[a,b]=P;let 
  if(online())readyDialog(h,'Rövanş');else dialog(h,'Rövanş',newGameLocal)}
 function readyDialog(h,btn){dialog(h,btn,()=>{ready[me]=true;send({t:'ready'});
  if(!checkReady())dialog('<h2 class="blink">'+nm(1-me)+' bekleniyor…</h2><p class="sub">O da hazır deyince devam edeceğiz.</p>')})}
-function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[false,false];if(GAME==='snow')startSnowOnline();else if(GAME==='tree')startTreeOnline();else if(GAME==='ice')startIceOnline();else if(GAME==='hang'){if(G.phase==='hang')hangNextOnline();else startHangOnline()}else newRoundOnline(over)}return true}
+function checkReady(){if(!(ready[0]&&ready[1]))return false;if(isHost){ready=[false,false];if(GAME==='snow')startSnowOnline();else if(GAME==='tree')startTreeOnline();else if(GAME==='ice')startIceOnline();else if(GAME==='hang'){if(G.phase==='hang')hangNextOnline();else startHangOnline()}else if(GAME==='wrd'){if(G.phase==='wrd')wNextOnline();else startWrdOnline()}else newRoundOnline(over)}return true}
 
 /* ---------- 4. oyun: dev kartopu yarışı ---------- */
 const BALL_T=20;
@@ -454,6 +459,77 @@ function manAtX(x,base,rs,d,s,noNose){const ys=[];rs.forEach((r,i)=>{ys.push(i==
  if(n>=2){const br=rs[n-2],by=ys[n-2];for(let k=0;k<d.btn;k++)px(x-1,Math.round(by-br*.45+k*br*.45),3,3,'k');if(d.arms)armsAt(x,by-Math.round(br*.2),br,1.4)}
  if(n>=3){scarfAt(d.scarf,x,hy+hr-1,hr,1.3);hatAt(d.hat,x,hy-hr+1,1.4)}}
 
+/* ---------- 6. oyun: kelime buzu ---------- */
+const WWORDS='akşam armut asker aslan ayran bahçe balık biber bilet bulut buzul börek bıçak cadde cesur davul deniz duvar dünya düğme ejder ekmek ekran fener fişek gazoz geyik gitar gurur gülüş güney güneş hafta hakem havlu havuç hayal helva horoz huzur incir iplik kaban kablo kahve kakao kalem kapak kasap katır kavun kayak kayık kaşık kebap keman kilit kiraz kirpi kitap kolye korku koyun kuzey köfte köpek köprü kılıç kızak lamba limon lokum makas marul masal merak mutlu mısır nehir nohut orman pasta perde pilav pilot piyon polis prens radyo reçel ritim sabah sabun sabır sahil sahne salep salon saray sepet serçe sevgi sihir silgi simit sokak soğan soğuk sıcak sınıf tabak tarak tatlı tavla tavuk tenis terzi tilki valiz vapur vezir yatak yazar yunus yüzük yılan zebra çadır çanta çatal çayır çilek çizme çiçek çorba ördek özlem ırmak şahin şapka şarkı şehir şeker şoför ceket çorap hırka tahta ceviz badem fırın kömür teyze torun bebek kuzen komşu hamur tepsi'.split(' ').map(w=>w.toLocaleUpperCase('tr-TR')).filter(w=>[...w].length===5);
+const WROUNDS=3,WTRY=6,WTIME=180;let WUSED=new Set();
+function wPick(){let L=WWORDS.filter(w=>!WUSED.has(w));if(!L.length){WUSED.clear();L=WWORDS}const w=L[(R()*L.length)|0];WUSED.add(w);return w}
+function wScore(g,w){const a=[...g],b=[...w],res=[0,0,0,0,0],left={};b.forEach((c,i)=>{if(a[i]===c)res[i]=3;else left[c]=(left[c]||0)+1});a.forEach((c,i)=>{if(res[i])return;if(left[c]){res[i]=2;left[c]--}else res[i]=1});return res}
+function startWrd(){pops=[];parts=[];shake=0;round=0;over=false;ready=[false,false];G={phase:'wrd',r:0,sc:[0,0],st:'pick',word:'',b:[[],[]],cur:['',''],t:WTIME,turn:0,win:-1,fx:[0,0],shk:[0,0]};wRound(0)}
+function wRound(r){const g=G;g.r=r;g.st='pick';g.word='';g.b=[[],[]];g.cur=['',''];g.t=WTIME;g.turn=r%2;g.win=-1;wkbUI();
+ if(online()){ov.hidden=true;if(isHost){const w=wPick();send({t:'wset',w,r});wBegin(w)}return}
+ dialog('<p class="sub">Tur '+(r+1)+' / '+WROUNDS+'</p><h2>İlk tahmin: '+nm(g.turn)+'</h2><p class="sub">5 harfli gizli kelime havuzdan rastgele gelir. Sırayla tahmin edin, önce bulan kazanır.</p>','Başla',()=>wBegin(wPick()))}
+function wBegin(w){const g=G;g.word=w;g.st='play';g.t=WTIME;ov.hidden=true;wkbUI();jingle([523,659,784])}
+function wMe(){return online()?me:G.turn}
+function wKey(k){const g=G;if(g.st!=='play')return;const p=wMe();if(g.b[p].length>=WTRY)return;
+ if(k==='SİL'){g.cur[p]=[...g.cur[p]].slice(0,-1).join('');wkbUI();return}
+ if(k==='GİR'){if([...g.cur[p]].length<5){g.shk[p]=.4;beep(200,.08,.03,150);pops.push({x:p?250:70,y:132,t:0,txt:'5 harf gerekli',col:'o',sz:8});return}const gw=g.cur[p];g.cur[p]='';wGuess(p,gw,true);return}
+ if([...g.cur[p]].length<5){g.cur[p]+=k;beep(700,.03,.02,760);wkbUI()}}
+function wGuess(p,gw,mine){const g=G;if(g.st!=='play'||g.b[p].length>=WTRY)return;const res=wScore(gw,g.word);g.b[p].push({g:gw,res});g.fx[p]=1;
+ if(mine&&online())send({t:'wg',g:gw});
+ const ok=res.every(x=>x===3);
+ if(ok)jingle([659,784,1046]);else beep(440,.06,.03,520);
+ if(!online()){if(ok)return wEnd(p);if(g.b[0].length>=WTRY&&g.b[1].length>=WTRY)return wEnd(-1);const o=1-p;if(g.b[o].length<WTRY)g.turn=o}
+ else if(isHost){if(ok)return wEndOnline(p);if(g.b[0].length>=WTRY&&g.b[1].length>=WTRY)return wEndOnline(-1)}
+ wkbUI()}
+function wEndOnline(w){send({t:'kend',w});wEnd(w)}
+function wEnd(w){const g=G;if(g.st!=='play')return;g.st='end';g.win=w;const pts=w<0?0:WTRY+1-g.b[w].length;if(w>=0)g.sc[w]+=pts;wkbUI();
+ if(w<0)beep(330,.3,.05,110);
+ setTimeout(()=>{const last=g.r+1>=WROUNDS;
+  const h='<p class="sub">Tur '+(g.r+1)+' / '+WROUNDS+'</p><h1>'+(w<0?'Kimse bulamadı':nm(w)+' buldu!')+'</h1><p>Kelime: <b>'+esc(g.word)+'</b></p><p class="sub">'+(w<0?'Bu tur puan yok.':'+'+pts+' puan ('+g.b[w].length+'. denemede)')+'</p><div class="row">'+[0,1].map(i=>'<span class="pill">'+nm(i)+'<b>'+g.sc[i]+'</b></span>').join('')+'</div>';
+  if(last)return wFinal(h);
+  if(online())readyDialog(h,'Sonraki tur');else dialog(h,'Sonraki tur',()=>wRound(g.r+1))},1500)}
+function wFinal(h0){const g=G,[a,b]=g.sc,w=a===b?-1:a>b?0:1;
+ const h=h0+'<h2 style="margin-top:10px">'+(w<0?'Oyun berabere!':nm(w)+' oyunu kazandı!')+'</h2><p>'+esc(w<0?'Puanlar eşit. Kahveyi beraber alın, kelimeyi de beraber bulun.':pick([P[1-w].name+' harfleri dondurdu, kahveyi o ısmarlar.',P[w].name+' sözlük gibi çıktı. '+P[1-w].name+', kahve sırası sende.',P[1-w].name+' "o kelime yok ki" diyebilir ama kahve borcu var.']))+'</p>';
+ g.final=1;if(online())readyDialog(h,'Rövanş');else dialog(h,'Rövanş',startWrd)}
+function wNextOnline(){const g=G;if(g.final){send({t:'wr',r:-1});startWrd();return}const r=g.r+1;send({t:'wr',r});wRound(r)}
+function wMsg(m){const g=G;
+ if(m.t==='wstart'){startWrd();return true}
+ if(m.t==='wset'){if(g.phase==='wrd'){if((m.r|0)!==g.r)wRound(m.r|0);wBegin(String(m.w||'').slice(0,5))}return true}
+ if(m.t==='wg'){if(g.phase==='wrd')wGuess(1-me,String(m.g||'').slice(0,10),false);return true}
+ if(m.t==='kend'){if(g.phase==='wrd')wEnd(m.w|0);return true}
+ if(m.t==='wr'){if(g.phase!=='wrd')return true;if(m.r<0)startWrd();else wRound(m.r|0);return true}
+ return false}
+function startWrdOnline(){send({t:'wstart'});startWrd()}
+function wrdRules(){return'<ol><li><b>Kelime.</b> Her turda 5 harfli gizli bir kelime havuzdan rastgele gelir. İkiniz de aynı kelimeyi arıyorsunuz.</li><li><b>Renkler.</b> Yeşil: harf doğru yerde. Sarı: harf kelimede var ama başka yerde. Gri: harf kelimede yok.</li><li><b>Yarış.</b> Herkesin 6 hakkı ve 3 dakikası var. Rakibin tahminlerinin sadece renklerini görürsün, harflerini görmezsin. Önce bulan, kalan hakkı kadar puan alır. 3 tur sonunda puanı düşük olan kahveyi ısmarlar.</li></ol>'}
+function wkbUI(){const g=G,show=g&&g.phase==='wrd'&&g.st!=='pick';hkb.hidden=!show;if(!show)return;const p=wMe(),act=g.st==='play'&&g.b[p].length<WTRY;
+ const kn={};g.b[p].forEach(row=>[...row.g].forEach((c,i)=>{kn[c]=Math.max(kn[c]||0,row.res[i])}));
+ hkb.innerHTML='';
+ if(!online()&&g.st==='play'){const s=document.createElement('div');s.className='hwait';s.textContent='Sıra: '+P[p].name;hkb.appendChild(s)}
+ else if(online()&&g.st==='play'&&!act){const s=document.createElement('div');s.className='hwait';s.textContent='Hakların bitti, '+P[1-p].name+' deniyor';hkb.appendChild(s)}
+ const rows=[[...'ERTYUIOPĞÜ'],[...'ASDFGHJKLŞİ'],['GİR',...'ZCVBNMÖÇ','SİL']];
+ rows.forEach(row=>{const d=document.createElement('div');d.className='hrow';row.forEach(l=>{const b=document.createElement('button');b.type='button';b.textContent=l==='SİL'?'⌫':l==='GİR'?'TAMAM':l;if(l.length>1)b.classList.add('wide');const u=kn[l];if(u===3)b.classList.add('ok');else if(u===2)b.classList.add('mid');else if(u===1)b.classList.add('no');b.disabled=!act;b.onclick=()=>{au();wKey(l)};d.appendChild(b)});hkb.appendChild(d)})}
+document.addEventListener('keydown',e=>{if(!G||G.phase!=='wrd'||G.st!=='play'||!ov.hidden)return;if(e.key==='Enter')return wKey('GİR');if(e.key==='Backspace')return wKey('SİL');const l=(e.key||'').toLocaleUpperCase('tr-TR');if(l.length===1&&/[A-ZÇĞİÖŞÜ]/.test(l)&&l!=='Q'&&l!=='W'&&l!=='X')wKey(l)});
+function updWrd(dt){const g=G;g.fx=g.fx.map(v=>Math.max(0,v-dt*2));g.shk=g.shk.map(v=>Math.max(0,v-dt));
+ if(g.st==='play'){g.t=Math.max(0,g.t-dt);if(g.t<=0&&(!online()||isHost)){if(online())wEndOnline(-1);else wEnd(-1)}}}
+function drawWrd(){const g=G;
+ px(-OX,GY,BW,BH,'w');for(let x=-OX;x<BW;x+=4)px(x,GY+((x>>2)&1),2,1,'G');
+ const CS=13,GP=2,BWd=5*CS+4*GP,cols=[null,'D','y','g'];
+ for(let p=0;p<2;p++){const cx=p?250:70,x0=Math.round(cx-BWd/2+(g.shk[p]?Math.sin(g.shk[p]*60)*2:0)),y0=34;
+  const showL=online()?p===me:(g.st!=='play'||p===g.turn);const act=g.st==='play'&&(online()?p===me:p===g.turn);
+  T(P[p].name+'  '+g.sc[p],cx,22,8,act?'y':'w');
+  px(x0-4,y0-4,BWd+8,6*CS+5*GP+8,'d');
+  for(let r=0;r<WTRY;r++)for(let c=0;c<5;c++){const x=x0+c*(CS+GP),y=y0+r*(CS+GP),row=g.b[p][r];
+   if(row){px(x,y,CS,CS,cols[row.res[c]]);if(showL)T([...row.g][c],x+CS/2,y+CS/2+1,9,row.res[c]===2?'k':'w')}
+   else if(r===g.b[p].length&&showL&&g.st==='play'){px(x,y,CS,CS,'n');const ch=[...g.cur[p]][c];if(ch)T(ch,x+CS/2,y+CS/2+1,9,'w');else if(c===[...g.cur[p]].length&&((clock*2)|0)%2)px(x+3,y+CS-3,CS-6,1,'w')}
+   else{px(x,y,CS,CS,'k');px(x+1,y+1,CS-2,CS-2,'n')}}
+  if(g.st==='end'&&g.win===p)T('BULDU!',cx,y0+6*(CS+GP)+8,9,'l')}
+ // orta
+ const m=Math.floor(g.t/60),s=Math.floor(g.t%60);T('Tur '+(g.r+1)+'/'+WROUNDS,160,24,8,'w');
+ if(g.st!=='pick'){T(m+':'+String(s).padStart(2,'0'),160,46,14,g.t<30?'r':'y');T('süre',160,60,7,'G')}
+ if(g.st==='end'){T('Kelime',160,88,7,'G');T(g.word,160,102,14,'l')}
+ else if(g.st==='play'){const pp=wMe();T((WTRY-g.b[pp].length)+' hak',160,92,8,'c')}
+ // buz kristali süsü
+ for(let i=0;i<6;i++){const an=i/6*TAU+clock*.3;px(160+Math.cos(an)*9,128+Math.sin(an)*9,2,2,'c')}px(159,127,3,3,'w')}
 /* ---------- 1. aşama: kar toplama (yukarıdan) ---------- */
 const SPD=50,WARN=22,warnK=rem=>rem<WARN?cl(1-rem/WARN):0;
 const FC=8,FR=4,CW=36,CH=28,TARGET=500,FX=(VW-FC*CW)/2,FY=44;
@@ -1271,12 +1347,12 @@ function drawTree(){const g=G,f=g.fin;
 /* ---------- döngü ---------- */
 let last=performance.now(),fdt=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);fdt=dt;last=now;clock+=dt;
- if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);else if(G.phase==='snow')updSnow(dt);else if(G.phase==='tree')updTree(dt);else if(G.phase==='ice')updIce(dt);else if(G.phase==='hang')updHang(dt);if(G.phase!=='hang'&&!hkb.hidden)hkb.hidden=true;if(G.phase!=='tree'&&!ttb.hidden){ttb.hidden=true;tpan.hidden=true}{const tbn=resH();if(tbn!==LTB)resize()}
- P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online()||G.phase==='snow'||G.phase==='tree'||G.phase==='ice'||G.phase==='hang');
+ if(G.phase==='collect')updCollect(dt);else if(G.phase==='shape')updShape(dt);else if(G.phase==='throw')updThrow(dt);else if(G.phase==='snow')updSnow(dt);else if(G.phase==='tree')updTree(dt);else if(G.phase==='ice')updIce(dt);else if(G.phase==='hang')updHang(dt);else if(G.phase==='wrd')updWrd(dt);if(G.phase!=='hang'&&G.phase!=='wrd'&&!hkb.hidden)hkb.hidden=true;if(G.phase!=='tree'&&!ttb.hidden){ttb.hidden=true;tpan.hidden=true}{const tbn=resH();if(tbn!==LTB)resize()}
+ P.forEach(p=>p.hurt=Math.max(0,(p.hurt||0)-dt));if(wallUp&&(wallUp.t+=dt)>1.35)wallUp=null;if(gust&&(gust.t+=dt)>2.2)gust=null;bubbles=bubbles.map(b=>b&&(b.t-=dt)>0?b:null);sayCd=Math.max(0,sayCd-dt);tauntUI();exB.hidden=!(round>0||online()||G.phase==='snow'||G.phase==='tree'||G.phase==='ice'||G.phase==='hang'||G.phase==='wrd');
  const TR=G.phase==='tree'&&!(G.fin&&G.fin.t>3.2&&G.fin.t<9.5);bx.setTransform(1,0,0,1,0,0);if(!TR)bx.drawImage(bg,0,0);
  let sx=0,sy=0;if(tremor>0){tremor=Math.max(0,tremor-dt);if(((clock*30)|0)%2){sx=Math.round(rnd(-1,1));sy=Math.round(rnd(-1,1))}}if(shake>0){shake=Math.max(0,shake-dt*15);sx=Math.round(rnd(-shake,shake));sy=Math.round(rnd(-shake,shake))}
  bx.setTransform(1,0,0,1,OX+sx,OY+sy);if(!TR)aurora();
- if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else if(G.phase==='snow')drawSnow();else if(G.phase==='tree')drawTree();else if(G.phase==='ice')drawIce();else if(G.phase==='hang')drawHang();else drawIdle();
+ if(G.phase==='collect')drawCollect();else if(G.phase==='shape')drawShape();else if(G.phase==='throw')drawThrow();else if(G.phase==='snow')drawSnow();else if(G.phase==='tree')drawTree();else if(G.phase==='ice')drawIce();else if(G.phase==='hang')drawHang();else if(G.phase==='wrd')drawWrd();else drawIdle();
  fx(dt);bx.setTransform(1,0,0,1,0,0);if(G.phase!=='tree'||(G.fin&&G.fin.t>3.2))snowfall(dt);
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
  if(W<H&&W<700)T('Telefonu yan çevirirsen daha rahat oynarsın',VW/2,VH+(BH-VH)/2-8,5,'G');
@@ -1291,7 +1367,7 @@ cv.addEventListener('pointermove',e=>{if(G.phase==='ice'){const[x,y]=toL(e);retu
 const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')drawEnd();else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
 const up2=e=>{if(G.phase==='ice')iceUp(e);else if(G.phase==='snow')snowUp(e);else if(G.phase==='tree')treeUp(e);up()};cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!ov.hidden&&document.activeElement.tagName==='INPUT'){const b=document.activeElement.id==='code'?$('bJoin'):ov.querySelector('button');if(b)b.click()}});
-if(QS.get("test"))window.KT={get L(){return{sc,OX,OY}},hangGuess:l=>hangGuess(l),hwords:()=>hwords(),startIce,iceTap:o=>iceTap(o),say,birdVisit:()=>birdVisit(),startTree,tOp,doOp,get T3(){return T3},startSnow,act,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
+if(QS.get("test"))window.KT={wKey:k=>wKey(k),wScore,startWrd,get L(){return{sc,OX,OY}},hangGuess:l=>hangGuess(l),hwords:()=>hwords(),startIce,iceTap:o=>iceTap(o),say,birdVisit:()=>birdVisit(),startTree,tOp,doOp,get T3(){return T3},startSnow,act,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
 menu();
 }
 </script>
