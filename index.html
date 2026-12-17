@@ -300,7 +300,7 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  if(GAME==='snow'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KARDAN ADAM ATÖLYESİ</h1><p><b>Bu sefer rakip değil, ortaksınız.</b> Müşteriler kapıda sıra oldu, herkes kendi hayalindeki kardan adamı istiyor.</p><p class="sub" style="font-size:15px">Kurallar: Biri topları yapar, diğeri süsler. Yanlış siparişte birbirinizi suçlamak serbesttir ama günün sonunda bahşişlerle kahve birlikte içilir.</p><p class="sub">2 oyuncu · birlikte · '+NIGHT+' saniyelik geceler</p>'+snowRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();if(QS.get('oda'))onlineMenu();return}
- card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KAR SAVAŞI</h1><p><b>Kaybedenin kahveyi ısmarlayacağı</b> resmî ve son derece ciddi bir savaş.</p><p class="sub" style="font-size:15px">Kurallar: Kaybeden kahveyi ısmarlar, şekerini de kendisi karıştırır. “Ben aslında yenilmedim, rüzgâr vardı” bahanesi geçersizdir. Rövanş hakkı saklıdır ama kahve borcu silinmez.</p><p class="sub">2 oyuncu · 3 tur · 100 can</p>'+
+ card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN KAR SAVAŞI</h1><p><b>Kaybedenin kahveyi ısmarlayacağı</b> resmî ve son derece ciddi bir savaş.</p><p class="sub" style="font-size:15px">Kurallar: Kaybeden kahveyi ısmarlar, şekerini de kendisi karıştırır. “Ben aslında yenilmedim, rüzgâr vardı” bahanesi geçersizdir. Rövanş hakkı saklıdır ama kahve borcu silinmez.</p><p class="sub">2 oyuncu · 100 can · tur sınırı yok, biri yere serilene kadar</p>'+
  '<ol><li><b>Kar topla.</b> Karlı alana yukarıdan bakıyorsun. Bir kareye basılı tut, kürek kazar. Toprağın yeri görünmez ama yaklaşınca kürek titrer ve bip sesi hızlanır. Değersen o küreklik kar gider. Dikkat: 3 karenin içinde gizli taş var. Küreğin taşa çarparsa taş kovaya uçar ve kovadaki karın %30’u dökülür!</li>'+
  '<li><b>Top sayısı.</b> Kovan %30 dolarsa 1, %50 dolarsa 2, %80 dolarsa 3 kar topu yaparsın. Süre içinde %100’e çıkmak mümkün.</li>'+
  '<li><b>Yuvarla.</b> Her topun etrafına parmağınla tek hamlede bir daire çiz. Ne kadar düzgün çizersen top o kadar yuvarlak olur. Yuvarlak top dümdüz gider, yamuk top sallanır.</li>'+
@@ -390,7 +390,7 @@ function newRoundOnline(fresh){if(fresh)resetGame();const r={t:'round',fresh,rou
 function applyRound(m){if(m.fresh)resetGame();round=m.round;first=(round-1)%2;wall={h:+m.wall,w:20};winds=m.winds.map(Number);tk=0;ready=[false,false];P.forEach(p=>p.balls=null);
  seq=online()?[['collect',me],['wait'],['throws'],['end']]:[['collect',first],['collect',1-first],['throws'],['end']];si=0;step()}
 function step(){const s=seq[si++];if(!s)return;const[k,i]=s;
- const head='<p class="sub">TUR '+round+' / '+ROUNDS+'</p>';
+ const head='<p class="sub">TUR '+round+' · '+P.map(p=>p.name+' '+Math.max(0,p.hp)+' can').join(' · ')+'</p>';
  if(k==='collect')dialog(head+'<h2>'+sq(i)+(online()?'Hadi ':'Sıra sende, ')+nm(i)+'</h2><p>Bir kareye basılı tut, kürek kazar. Toprağın nerede olduğu yazmaz ama toprağa yaklaşınca kürek titrer, kahverengi lekeler çıkar ve bip sesi hızlanır. O an bırak!</p><p class="sub">Dikkat: 3 karede gizli taş var, taşa çarparsan kovadaki karın %30’u dökülür! Kova %30 = 1 top · %50 = 2 top · %80 = 3 top. %100’e ulaşmak mümkün. Süre '+CT+' saniye.</p>','Kazmaya başla',()=>startCollect(i));
  else if(k==='wait'){if(P[0].balls&&P[1].balls)return step();G={phase:'wait'};dialog('<h2 class="blink">'+nm(1-me)+' hazırlanıyor…</h2><p class="sub">O da toplarını yapınca atışlar başlayacak.</p>')}
  else if(k==='throws'){const a=P[first].balls.length,b=P[1-first].balls.length,list=[];
@@ -399,14 +399,14 @@ function step(){const s=seq[si++];if(!s)return;const[k,i]=s;
   const info='<div class="row">'+P.map((p,j)=>'<span class="pill">'+sq(j)+nm(j)+ballIcons(p.balls.length)+'</span>').join('')+'</div>';
   if(!list.length)return dialog(head+'<h2>Kimse top yapamadı!</h2><p>İkiniz de %30’a ulaşamadınız. Bu tur atış yok.</p>',online()?'Devam':'Devam',step);
   dialog(head+'<h2>Atışlar başlıyor</h2>'+info+'<p>Ekranda bir yere bas, geri çek, bırak. Sırayla atıyorsunuz. Rüzgâra dikkat.</p>','Hazırız',step)}
- else if(k==='throw'){startThrow(i)}
+ else if(k==='throw'){if(P.some(p=>p.hp<=0)){si=seq.length;return roundEnd()}startThrow(i)}
  else roundEnd()}
-function roundEnd(){G={phase:'idle'};if(P.some(p=>p.hp<=0)||round>=ROUNDS)return gameOver();
- const h='<h2>Tur '+round+' bitti</h2>'+hpRow()+'<p class="sub">Sonraki turda diğer oyuncu önce başlıyor.</p>';
+function roundEnd(){G={phase:'idle'};if(P.some(p=>p.hp<=0))return gameOver();
+ const h='<h2>Tur '+round+' bitti</h2>'+hpRow()+'<p class="sub">Daha kimse yere serilmedi, savaş sürüyor! Sonraki turda diğer oyuncu önce başlıyor.</p>';
  if(online())readyDialog(h,'Sonraki tura hazırım');else dialog(h,'Sonraki tur',newRoundLocal)}
 function gameOver(){G={phase:'idle'};over=true;fin.hidden=true;const[a,b]=P;let h;
  if(a.hp===b.hp)h='<h1>BERABERE!</h1><p>İkiniz de aynı canla kaldınız. Kahveyi yarı yarıya ödersiniz, ya da rövanş yapıp borcu netleştirirsiniz.</p>';
- else{const w=a.hp>b.hp?0:1;h='<p class="sub">KAZANAN</p><h1>'+sq(w)+nm(w)+'</h1><p>'+esc(pick(['Kahveler '+P[1-w].name+'’den! Afiyet olsun.','Tebrikler! '+P[1-w].name+' şimdi kahve sırasına geçiyor.','Zafer kahvesinin tadı bir başka. Faturayı '+P[1-w].name+' öder.','Hakem kararı kesin: '+P[1-w].name+' kahveyi ısmarlıyor, yanına bir de tatlı iyi gider.']))+'</p>'}
+ else{const w=a.hp>b.hp?0:1,L=esc(P[1-w].name),Wn=esc(P[w].name);h='<p class="sub">KAZANAN</p><h1>'+sq(w)+nm(w)+'</h1><p>'+pick([L+' kar savaşında eridi. Kahve sırası da ondan, peçetesi de.',L+' resmî olarak kardan adam ilan edildi. Havuç burnu yolda, kahveyi ısmarlamayı unutmasın.','Bilirkişi raporu: '+L+' topları yuvarlamadı, yumurta yaptı. Cezası iki kahve, biri köpüklü.',L+' şimdi “rüzgâr vardı” demeye hazırlanıyor. Bahane reddedildi, kahve onaylandı.',L+' şu an kar yığınının altında. Çıkınca ilk iş '+Wn+'’e kahve alacak.','Son dakika: '+L+' yenildi. Görgü tanıkları “topları hep yanlış yöne uçuyordu” diyor. Kahveler ondan.',L+' kar savaşı kariyerini noktaladı. Veda konuşması bir kahve eşliğinde, hesap ondan.',L+' yere serildi ve kar meleği yaptığını iddia ediyor. Kimse inanmadı, kahveyi o alıyor.'])+'</p><div class="gmsg"><p><b>🎲 Ceza kartı</b></p><p>'+pick(['Kahveyi '+Wn+'’in kapısına kadar getirecek, “buyurun şampiyonum” diyerek.','Bir hafta boyunca '+Wn+'’e “Kar Savaşı Şampiyonu” diye hitap edecek.','Kahvenin yanına kurabiye de alacak. Yarısını yemek yasak.',Wn+'’in yenilmezliği hakkında üç cümlelik bir övgü yazıp sesli okuyacak.','Bir sonraki kahve sırası da ondan. Evet, iki kahve borcu.','Rövanşa kadar kar topu kelimesini kullanması yasak, “beyaz yenilgi” diyecek.'])+'</p></div>'}
  jingle([784,659,784,1046,1318]);
  h+=hpRow()+'<div class="row">'+P.map((p,i)=>'<span class="pill">'+sq(i)+'isabet<b>'+(p.hits||0)+'</b></span>').join('')+'</div>';
  if(online())readyDialog(h,'Rövanş');else dialog(h,'Rövanş',newGameLocal)}
@@ -795,7 +795,7 @@ function drawShape(){const g=G;
  if(g.path&&!g.to&&g.path.length>1){bx.lineJoin='round';bx.lineCap='round';bx.beginPath();g.path.forEach(([x,y],k)=>k?bx.lineTo(x,y):bx.moveTo(x,y));bx.strokeStyle='rgba(20,24,50,.55)';bx.lineWidth=3.2;bx.stroke();bx.strokeStyle=C[P[g.p].coat];bx.lineWidth=2;bx.stroke()}
  T('Top '+(g.rds.length+1)+' / '+g.n,SCX,SCY-RB-30,8,'y');
  T(g.path?'':'Topun etrafına tek hamlede bir daire çiz',SCX,SCY+RB+20,8,'n');
- T(P[g.p].name,6,8,9,P[g.p].ui,'left');T('TOPU YUVARLA · TUR '+round+'/'+ROUNDS,6,18,6,'G','left')}
+ T(P[g.p].name,6,8,9,P[g.p].ui,'left');T('TOPU YUVARLA · TUR '+round,6,18,6,'G','left')}
 
 /* ---------- 3. aşama: atış ---------- */
 const HS=1/240,KV=5.7,VMAX=340,GRAV=288,WIND=48;
@@ -903,7 +903,7 @@ function hpBars(){P.forEach((p,i)=>{const w=100,x=i?VW-6-w:6,y=12;
  for(let k=0;k<nb;k++){const bxx=i?x+w-4-k*6:x+k*6;px(bxx,y+16,4,4,'w');px(bxx+2,y+18,2,2,'G')}})}
 
 /* ---------- ortak ---------- */
-function hudTop(i,label,t){T(P[i].name,6,8,9,P[i].ui,'left');T(label+' · TUR '+round+'/'+ROUNDS,6,18,6,'G','left');
+function hudTop(i,label,t){T(P[i].name,6,8,9,P[i].ui,'left');T(label+' · TUR '+round,6,18,6,'G','left');
  const s=Math.max(0,Math.ceil(t));T(s+' sn',RX(),10,12,s<=3&&((clock*4)|0)%2?'o':'w','right')}
 const flakes=Array.from({length:70},()=>({x:R(),y:R(),s:rnd(8,22),z:R()<.25?2:1,w:rnd(0,TAU)}));
 function snowfall(dt){bx.fillStyle='#ffffff';flakes.forEach(f=>{if(!calm){f.y+=f.s*dt/BH;f.w+=dt;if(f.y>1){f.y=0;f.x=R()}}bx.globalAlpha=f.z>1?.9:.5+(f.s-8)/40;bx.beginPath();bx.arc(f.x*BW+Math.sin(f.w)*2,f.y*BH,f.z>1?1.1:.6,0,TAU);bx.fill()});bx.globalAlpha=1}
@@ -920,7 +920,7 @@ function auroraDraw(c,h){c.globalCompositeOperation='lighter';c.imageSmoothingEn
 function fx(dt){pops=pops.filter(p=>(p.t+=dt)<1.2);parts=parts.filter(p=>(p.life-=dt)>0);
  parts.forEach(p=>{p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;bx.globalAlpha=Math.min(1,p.life*3);vC(p.x+p.s/2,p.y+p.s/2,p.s*.6,p.col)});bx.globalAlpha=1;
  pops.forEach(p=>{const e=Math.min(1,p.t/.24),c1=1.70158,eb=1+(c1+1)*(e-1)**3+c1*(e-1)**2,u=Math.min(1,p.t/1.2);T(p.txt,p.x,p.y-22*(1-(1-u)*(1-u)),Math.max(1,p.sz*(.5+.5*eb)),p.col,'center',cl((1.2-p.t)*2.5))})}
-function drawIdle(){groundG();P.forEach((p,i)=>drawGuy(i,false));if(round>0)hpBars()}
+function drawIdle(){groundG();P.forEach((p,i)=>drawGuy(i,false));if(over){const li=P.findIndex(p=>p.hp<=0);if(li>=0&&P[1-li].hp>0){const p=P[li],x=p.x;const mg=bx.createLinearGradient(0,GY-9,0,GY+2);mg.addColorStop(0,'#ffffff');mg.addColorStop(1,'#c6d4ec');bx.fillStyle=mg;bx.beginPath();bx.ellipse(x-p.dir*4,GY+1.5,10,7.5,0,Math.PI,TAU);bx.fill();sball(x+p.dir*6,GY-2,2.6);sball(x-p.dir*8,GY-6,1.8);for(let k=0;k<3;k++){const a=clock*3+k*TAU/3;vC(x-p.dir*22+Math.cos(a)*5,GY-12+Math.sin(a)*1.6,.9,'y')}T('☕ KAHVE BORÇLUSU',x,GY-26,6,'y')}}if(round>0)hpBars()}
 
 const tEl=$('taunt');{const b=document.createElement('button');b.id='sab';b.textContent='Sabote et';b.onclick=e=>{e.stopPropagation();au();if(sayCd>0||G.phase!=='throw')return;let k;do{k=Math.floor(R()*SAYS.length)}while(k===lastSay&&SAYS.length>1);lastSay=k;const who=online()?me:1-G.p;say(who,k);sayCd=2;if(online())send({t:'say',k})};tEl.appendChild(b)}
 let tLast='';function tauntUI(){const who=online()?me:1-(G.p|0),show=G.phase==='throw'&&ov.hidden&&(!online()||G.p!==me);const key=show+'|'+who+'|'+(sayCd>0);if(key===tLast)return;tLast=key;tEl.hidden=!show;if(show){$('tname').textContent=online()?'Laf at:':P[who].name+' laf atsın:';tEl.querySelectorAll('button').forEach(b=>b.disabled=sayCd>0)}}
@@ -1640,7 +1640,7 @@ cv.addEventListener('pointermove',e=>{if(G.phase==='ice'){const[x,y]=toL(e);retu
 const up=()=>{if(!down)return;down=false;if(G.phase==='collect')digEnd();else if(G.phase==='shape')drawEnd();else if(G.phase==='throw'&&G.aim&&mine(G.p))launch()};
 const up2=e=>{if(G.phase==='ice')iceUp(e);else if(G.phase==='snow')snowUp(e);else if(G.phase==='tree')treeUp(e);up()};cv.addEventListener('pointerup',up2);cv.addEventListener('pointercancel',up2);
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!ov.hidden&&document.activeElement.tagName==='INPUT'){const b=document.activeElement.id==='code'?$('bJoin'):ov.querySelector('button');if(b)b.click()}});
-if(QS.get("test"))window.KT={get RS(){return RS},get Q(){return Q},set Q(v){Q=v},kSubmit:(p,v)=>kSubmit(p,v),startOne,wKey:k=>wKey(k),wScore,startWrd,get L(){return{sc,OX,OY}},hangGuess:l=>hangGuess(l),hwords:()=>hwords(),startIce,iceTap:o=>iceTap(o),say,birdVisit:()=>birdVisit(),startTree,tOp,doOp,get T3(){return T3},startSnow,act,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,get seq(){return seq},set over(v){over=v},gameOver};
+if(QS.get("test"))window.KT={get RS(){return RS},get Q(){return Q},set Q(v){Q=v},kSubmit:(p,v)=>kSubmit(p,v),startOne,wKey:k=>wKey(k),wScore,startWrd,get L(){return{sc,OX,OY}},hangGuess:l=>hangGuess(l),hwords:()=>hwords(),startIce,iceTap:o=>iceTap(o),say,birdVisit:()=>birdVisit(),startTree,tOp,doOp,get T3(){return T3},startSnow,act,birdPos:()=>bird&&birdPos(),get G(){return G},P,startShape,startThrow,startCollect,applyRound,roundEnd,get round(){return round},get seq(){return seq},set over(v){over=v},gameOver};
 menu();
 }
 </script>
