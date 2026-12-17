@@ -1482,6 +1482,9 @@ function RON(){bx.save();bx.translate(160,FLOOR-RDY);bx.scale(RK,RK);bx.translat
 function ROFF(){bx.restore()}
 const toRoom=(x,y)=>[160+(x-160)/RK,FLOOR+(y-(FLOOR-RDY))/RK],fromRoom=(x,y)=>[160+(x-160)*RK,FLOOR-RDY+(y-FLOOR)*RK];
 const isRoomPend=p=>p&&(p.s===2||p.sh==='raf'||p.sh==='spot');
+function catProj(c){const i=(G.cats||[]).indexOf(c),d=18+(i%3)*14,X=c.x-160,r=Math.hypot(X,d),th=Math.atan2(X,d),a=PHI[VIEW],Xp=r*Math.sin(th+a),D=r*Math.cos(th+a),sc2=cl(1+D*.004,.6,1.35);return{x:160+Xp*sc2,y:cl(FLOOR+D*.22,FLOOR-22,FLOOR+40),s:sc2,D}}
+function drawCatProj(c){const p=catProj(c),fy=c.fy==null?FLOOR-1:c.fy;bx.save();bx.translate(p.x,p.y);bx.scale(p.s,p.s);bx.translate(-c.x,-FLOOR);drawCatN(c);bx.restore()}
+function drawCatsBack(){if(VIEW===0||!G.catBack)return;G.catBack.forEach(drawCatProj)}
 function catT(c){return cl((FLOOR-1-(c.fy==null?FLOOR-1:c.fy))/(FLOOR-1-MANT))}
 function catDisp(c){const t=catT(c),k=1+(RK-1)*t,y=c.fy==null?FLOOR-1:c.fy;return[160+(c.x-160)*k,FLOOR-RDY*t+(y-FLOOR)*k]}
 function drawRug(){vE(160,FLOOR+8,70,7,'rgba(0,0,0,.25)');const gr=bx.createLinearGradient(92,0,228,0);gr.addColorStop(0,'#a8324a');gr.addColorStop(.5,'#d14d63');gr.addColorStop(1,'#a8324a');vE(160,FLOOR+7,68,6,gr);bx.strokeStyle='rgba(255,200,170,.55)';bx.lineWidth=.6;bx.setLineDash([1.6,1.2]);bx.beginPath();bx.ellipse(160,FLOOR+7,62,4.6,0,0,TAU);bx.stroke();bx.setLineDash([])}
@@ -1848,7 +1851,7 @@ function drawCandles(glowOnly){const cd=T3.cand||[1,1,1],cats=G.cats||[];for(let
 
 function catJump(c,x1,y1,h,d,next,nt){c.j={x0:c.x,y0:c.fy,x1,y1,h,d,t:0,next,nt};c.vx=x1-c.x;c.mode='jump';if(R()<.3)softThud()}
 function lowOrn(){return T3.orn.filter(o=>(o.s||1)===1&&o.f!==0&&o.y>=FLOOR-32&&o.sh!=='spot')}
-function drawCats(dt){const g=G,list=T3.cats||[];if(!g.cats)g.cats=[];
+function drawCats(dt){const g=G,list=T3.cats||[];if(!g.cats)g.cats=[];g.catBack=[];
  while(g.cats.length<list.length){const i=g.cats.length,init=!g.catInit;g.cats.push({p:CATP[list[i]%5],x:init?90+i*35:-OX-12,fy:FLOOR-1,vx:0,tx:90+R()*160,mode:init?(i%2?'sleep':'sit'):'walk',t:rnd(2,6),purr:0})}g.catInit=true;
  const awake=c=>c.mode==='sit'||c.mode==='walk'||c.mode==='sleep';g.fireT=(g.fireT==null?30:g.fireT)-dt;if(g.fireT<=0){g.fireT=30;const fl=g.cats.filter(o=>awake(o)&&!o.j&&o.fy>=FLOOR-2);if(R()<.25&&fl.length&&!g.cats.some(o=>o.fy<FLOOR-2)){const c=fl[(R()*fl.length)|0];c.goal='fire';c.mode='go';c.tx=244;c.t=99;c.pal=null}}
  g.meowT=(g.meowT==null?rnd(60,150):g.meowT)-dt;if(g.meowT<=0){g.meowT=rnd(70,180);const aw=g.cats.filter(c=>c.mode!=='sleep');if(aw.length&&!(T3.night&&R()<.5))meow(aw[(R()*aw.length)|0])}
@@ -1871,6 +1874,7 @@ function drawCats(dt){const g=G,list=T3.cats||[];if(!g.cats)g.cats=[];
    else if(r<.14&&T3.gifts.length){const q=T3.gifts[(R()*T3.gifts.length)|0],sd=(q.ox||0)>3?1:(q.ox||0)<-3?-1:(R()<.5?-1:1);c.gift=q;c.gd=-sd;c.goal='gift';c.mode='go';c.tx=giftX(q)+sd*16;c.t=99}
    else if(r<.4&&lo.length){const o=lo[(R()*lo.length)|0];c.orn=o;c.goal='orn';c.mode='go';c.tx=cl(o.x+(o.x<TCX?-1:1)*4,70,250);c.t=99}
    else{c.mode='walk';c.tx=cl(c.x+rnd(-70,70),-40,250);c.t=99}}
+  if(VIEW!==0){if(catT(c)>0||c.j)return;const p=catProj(c);if(p.D<0)g.catBack.push(c);else drawCatProj(c);return}
   {const t=catT(c);if(t>0){const k=1+(RK-1)*t;bx.save();bx.translate(160,FLOOR-RDY*t);bx.scale(k,k);bx.translate(-160,-FLOOR);drawCatN(c);bx.restore()}else drawCatN(c)}})}
 function catBody(x,y,rx,ry,b,rot){const g=bx.createLinearGradient(0,y-ry,0,y+ry);g.addColorStop(0,shade(b,.22));g.addColorStop(.55,C[b]);g.addColorStop(1,shade(b,-.28));bx.fillStyle=g;bx.beginPath();bx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot||0,0,TAU);bx.fill()}
 function catTail(x0,y0,cx,cy,x1,y1,b,w){bx.strokeStyle=C[b];bx.lineWidth=w||1.4;bx.lineCap='round';bx.beginPath();bx.moveTo(x0,y0);bx.quadraticCurveTo(cx,cy,x1,y1);bx.stroke()}
@@ -1932,9 +1936,9 @@ function drawOutside(f){px(-OX,140,BW,BH,'w');for(let x=-OX;x<BW;x+=4)px(x,140+(
 function drawTree(){const g=G,f=g.fin;
  if(f&&f.t>3.2&&f.t<9.5){CAMIN=false;drawOutside(f);return}
  camOn();let vsh=0,vda=0;if(VTR){const p=VTR.t;vsh=(p<.5?-p:1-p)*2*150*VTR.d;vda=(1-Math.abs(1-2*p))*.9;bx.translate(vsh,0)}const v0=VIEW===0;
- RON();drawRoom();drawRoomDecor();if(v0)drawCage();if(!(T3.night&&!f))drawLights(!!(f&&f.t>.5)||T3.star,1);ROFF();drawRug();TG(drawTreeBody);
+ RON();drawRoom();drawRoomDecor();if(v0)drawCage();if(!(T3.night&&!f))drawLights(!!(f&&f.t>.5)||T3.star,1);ROFF();drawRug();drawCatsBack();TG(drawTreeBody);
  TG(()=>T3.gifts.forEach(drawGift));
- const nt=T3.night&&!f;if(nt&&!v0){scrK(.62);RON();sideNight();drawLights(true,1);T3.orn.forEach(o=>{if((o.s||1)===2&&o.glow&&o.sh!=='spot'&&(o.w|0)===VIEW){const col=domCol(o);glowC(o.x,o.y,20,col,.14);glowC(o.x,o.y,10,col,.2)}});ROFF()}
+ const nt=T3.night&&!f;if(nt&&!v0){drawCats(fdt);scrK(.62);RON();sideNight();drawLights(true,1);T3.orn.forEach(o=>{if((o.s||1)===2&&o.glow&&o.sh!=='spot'&&(o.w|0)===VIEW){const col=domCol(o);glowC(o.x,o.y,20,col,.14);glowC(o.x,o.y,10,col,.2)}});ROFF()}
  if(nt&&v0){drawCats(fdt);scrK(.62);RON();bx.globalCompositeOperation='lighter';[[26,.025],[19,.03],[12,.04]].forEach(([r,a])=>glowC(286,154,r,'o',a+Math.sin(clock*7)*.006));bx.globalCompositeOperation='source-over';for(let i=0;i<10;i++){const fh=8+Math.abs(Math.sin(clock*8+i*1.7))*10,fx=274.5+i*3,fb=166,fg=bx.createLinearGradient(0,fb-fh,0,fb);fg.addColorStop(0,'rgba(239,125,87,0)');fg.addColorStop(.35,i%3?'#ef7d57':'#ffcd75');fg.addColorStop(1,'#fff2c0');bx.fillStyle=fg;bx.beginPath();bx.moveTo(fx+Math.sin(clock*9+i)*.8,fb-fh);bx.quadraticCurveTo(fx+2.2,fb-fh*.35,fx,fb);bx.quadraticCurveTo(fx-2.2,fb-fh*.35,fx+Math.sin(clock*9+i)*.8,fb-fh);bx.fill()}drawLights(true,1);T3.orn.forEach(o=>{if((o.s||1)===2&&o.glow&&o.sh!=='spot'&&(o.w|0)===0){const col=domCol(o);glowC(o.x,o.y,20,col,.14);glowC(o.x,o.y,10,col,.2)}});bx.globalAlpha=.55;vRR(SWX-3.5,SWY-5.8,7,11,1.4,'w');bx.globalAlpha=1;ROFF()}
  if(v0){RON();bx.globalCompositeOperation='lighter';drawCandles(1);bx.globalCompositeOperation='source-over';ROFF()}
  const dark=f?cl(f.t/1.5)*.55:0;if(dark)scrK(dark);
@@ -1943,7 +1947,7 @@ function drawTree(){const g=G,f=g.fin;
  const RO=new Map();T3.orn.forEach(o=>{if((o.s||1)===1)RO.set(o,rotP(o.x,o.y,o.f===0?0:1))});const ox=o=>RO.get(o)[0],ovis=o=>!!RO.get(o)[2];
  TG(()=>{T3.orn.forEach(o=>{if(o.glow&&(o.s||1)===1&&ovis(o)){const col=domCol(o);const X=ox(o);glowC(X,o.y,11,col,.12+Math.sin(clock*3+o.x*.3)*.05);glowC(X,o.y,7,col,.18);const an=clock*2+o.x;px(X+Math.cos(an)*10,o.y+Math.sin(an)*10,1,1,'w');px(X-Math.cos(an*1.3)*9,o.y-Math.sin(an*1.3)*9,1,1,col)}});
  T3.orn.forEach(o=>{if((o.s||1)!==1||!ovis(o))return;const bmp=o.bump?Math.sin(o.bump*20):0,swx=o.sw?Math.sin(o.sw*16)*o.sw*3:0;drawOrnHi(o,ox(o)+swx,o.y+bmp,1.2,nt&&!o.glow&&!o.gold?.5:1);bx.globalAlpha=1;if(o.gold&&((clock*3+o.x)|0)%3===0)px(ox(o)+3,o.y-5,1,1,'w')})});
- if(!nt&&v0)drawCats(fdt);RON();drawSpotCones();ROFF();
+ if(!nt)drawCats(fdt);RON();drawSpotCones();ROFF();
  if(T3.star||(g.tool==='star'))TG(()=>drawStarTop(T3.star));
  if(vda>0)scrK(vda);
  if(g.tool==='star'&&!T3.star)camHUD(()=>{const p=g.holdT/1.5;vRR(120,18,80,4,2,'rgba(26,28,44,.8)');vRR(121,19,Math.max(2,78*p),2,1,'y');[0,1].forEach(i=>T((g.hold[i]?'● ':'○ ')+P[i].name,i?178:142,28,7,g.hold[i]?P[i].ui:'G',i?'left':'right'))});
