@@ -137,6 +137,18 @@ ol li::before{background:linear-gradient(180deg,#f2647a,#c93a54);color:#fff;bord
 @keyframes ovIn{from{opacity:0}to{opacity:1}}
 @keyframes cardIn{0%{opacity:0;transform:translateY(18px) scale(.94)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ov,.card{animation:none}}
+.gtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px;padding:5px;background:rgba(27,33,64,.07);border-radius:18px}
+.gtiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:0;padding:7px 2px 6px;margin:0;border-radius:13px;background:transparent;color:var(--mut);box-shadow:none;font-size:12px;font-weight:800;line-height:1.1}
+.gtiles .gi{font-size:24px;line-height:1;filter:saturate(.6) opacity(.75);transition:transform .2s cubic-bezier(.3,1.6,.5,1),filter .2s}
+.gtiles button[aria-selected=true]{background:#fff;color:var(--acc);box-shadow:0 4px 12px -4px rgba(20,30,80,.4)}.gtiles button[aria-selected=true] .gi{filter:none;transform:scale(1.18)}
+.mhead{display:flex;align-items:center;justify-content:center;gap:10px}.mhead h1{margin:2px 0 4px;font-size:clamp(26px,6.5vw,34px)}.mhead h1 small{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);-webkit-text-fill-color:var(--mut);font-weight:800;margin-bottom:2px}
+@media (max-height:500px){.gtiles{grid-template-columns:repeat(7,1fr);margin-bottom:8px}.gtiles button{padding:5px 1px 4px;font-size:11px}.gtiles .gi{font-size:19px}.mhead h1{font-size:26px}}
+.mi{flex:none;width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;font-size:19px;font-weight:900;line-height:1;background:linear-gradient(180deg,#ffd77a,#f0a93a);color:#5a3a06;box-shadow:0 4px 10px -3px rgba(200,130,20,.6),inset 0 1px 0 rgba(255,255,255,.5);animation:miP 2.4s ease-in-out infinite}
+.mi.on{background:linear-gradient(180deg,#f2647a,#c93a54);color:#fff;animation:none}
+@keyframes miP{0%,100%{box-shadow:0 4px 10px -3px rgba(200,130,20,.6),0 0 0 0 rgba(255,200,90,.55)}50%{box-shadow:0 4px 10px -3px rgba(200,130,20,.6),0 0 0 7px rgba(255,200,90,0)}}
+.minfo{text-align:left;background:rgba(255,255,255,.55);border:1px solid rgba(120,140,200,.25);border-radius:16px;padding:8px 10px;margin:4px 0 10px;animation:cardIn .3s ease-out}.minfo[hidden]{display:none}.minfo>p{margin:4px 2px 8px}
+.mmeta{display:inline-block;background:rgba(27,33,64,.07);border-radius:999px;padding:4px 12px;font-size:14px!important;margin:2px 0 10px!important}
+@media (prefers-reduced-motion:reduce){.mi{animation:none}}
 </style>
 </head>
 <body>
@@ -280,7 +292,8 @@ const ballIcons=n=>'<div class="balls">'+[0,1,2].map(k=>k<n?'<b>●</b>':'○').
 
 /* ---------- menü ---------- */
 let GAME=['snow','tree','ice','hang','wrd','one'].includes(saved('kt8-game'))?saved('kt8-game'):'war';
-const gameTabs=()=>'<div class="tabs" role="tablist"><button role="tab" id="gW" aria-selected="'+(GAME==='war')+'">Kar Savaşı</button><button role="tab" id="gS" aria-selected="'+(GAME==='snow')+'">Kardan Adam</button><button role="tab" id="gT" aria-selected="'+(GAME==='tree')+'">Yılbaşı Ağacı</button><button role="tab" id="gI" aria-selected="'+(GAME==='ice')+'">Dev Kartopu</button><button role="tab" id="gH" aria-selected="'+(GAME==='hang')+'">Asmaca</button><button role="tab" id="gK" aria-selected="'+(GAME==='wrd')+'">Kelime Buzu</button><button role="tab" id="gO" aria-selected="'+(GAME==='one')+'">Tek Kafa</button></div>';
+const GTL=[['gW','war','❄️','Kar Savaşı'],['gS','snow','☃️','Atölye'],['gT','tree','🎄','Yılbaşı Ağacı'],['gI','ice','👆','Dev Kartopu'],['gH','hang','🔤','Asmaca'],['gK','wrd','🧊','Kelime Buzu'],['gO','one','🧠','Tek Kafa']];
+const gameTabs=()=>'<div class="gtiles" role="tablist">'+GTL.map(([id,g,ic,nm2])=>'<button role="tab" id="'+id+'" aria-selected="'+(GAME===g)+'"><span class="gi" aria-hidden="true">'+ic+'</span><span class="gn">'+nm2+'</span></button>').join('')+'</div>';
 function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  if(GAME==='tree'){card.innerHTML=gameTabs()+'<h1>SARE VE HÜSEYİN’İN YILBAŞI AĞACI</h1><p><b>Kazanan yok, kaybeden yok.</b> Sadece siz, bir ağaç, şömine ve tıkırdayan bir müzik kutusu.</p><p class="sub" style="font-size:15px">Süsleri kendiniz yapıyorsunuz, ışıkları parmağınızla çiziyorsunuz, ağaç her süste bir nota çalıyor. Sonunda yıldızı birlikte takıp hediyeleri açıyorsunuz.</p>'+treeRules()+
  '<div class="btns"><button id="bOn">İki cihazdan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
@@ -308,7 +321,11 @@ function menu(){MODE='local';me=-1;G={phase:'idle'};round=0;shopNight=1;
  '<div class="btns"><button id="bOn">İki bilgisayardan</button><button id="bLoc" class="ghost">Aynı cihazda</button></div>';
  ov.hidden=false;$('bOn').onclick=onlineMenu;$('bLoc').onclick=localMenu;menuTabs();
  if(QS.get('oda'))onlineMenu()}
-function menuTabs(){const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree');$('gI').onclick=f('ice');$('gH').onclick=f('hang');$('gK').onclick=f('wrd');$('gO').onclick=f('one')}
+function tidyMenu(){const h=card.querySelector('h1');if(!h||card.querySelector('.minfo'))return;const ps=[...card.querySelectorAll(':scope>p')],ol=card.querySelector(':scope>ol'),long=ps.filter(p=>p.getAttribute('style')),meta=ps.filter(p=>p.classList.contains('sub')&&!p.getAttribute('style'));if(!long.length&&!ol)return;
+ const pre='SARE VE HÜSEYİN’İN ';if(h.textContent.startsWith(pre)){const nmT=h.textContent.slice(pre.length);h.innerHTML='<small>Sare ve Hüseyin’in</small>'+esc(nmT.toLocaleLowerCase('tr').replace(/(^|\s)(\S)/g,(m,a,c)=>a+c.toLocaleUpperCase('tr')))}const wrap=document.createElement('div');wrap.className='mhead';h.replaceWith(wrap);wrap.appendChild(h);const ib=document.createElement('button');ib.type='button';ib.className='mi';ib.textContent='!';ib.setAttribute('aria-label','Oyun notları ve kurallar');ib.setAttribute('aria-expanded','false');wrap.appendChild(ib);
+ const box=document.createElement('div');box.className='minfo';box.hidden=true;long.forEach(p=>box.appendChild(p));if(ol)box.appendChild(ol);const bt=card.querySelector(':scope>.btns');card.insertBefore(box,bt);meta.forEach(p=>p.classList.add('mmeta'));
+ ib.onclick=()=>{au();const o=box.hidden;box.hidden=!o;ib.textContent=o?'×':'!';ib.setAttribute('aria-expanded',o);ib.classList.toggle('on',o);beep(o?880:660,.05,.03,o?1320:440)}}
+function menuTabs(){tidyMenu();const f=g=>()=>{if(GAME===g)return;GAME=g;save('kt8-game',g);beep(660,.05,.03,990);menu();card.scrollTop=0};$('gW').onclick=f('war');$('gS').onclick=f('snow');$('gT').onclick=f('tree');$('gI').onclick=f('ice');$('gH').onclick=f('hang');$('gK').onclick=f('wrd');$('gO').onclick=f('one')}
 function localMenu(){card.innerHTML='<h2>Aynı cihazda</h2><p class="sub">'+(GAME==='tree'?'Aynı ekranda birlikte süsleyin.':GAME==='hang'?'Sırayla tahmin edin, kelime havuzdan rastgele gelir.':GAME==='wrd'?'Sırayla tahmin edin, telefonu birbirinize verin.':GAME==='one'?'Sırayla gizlice yazın, yazan kişi ekranı göstermesin.':GAME==='snow'||GAME==='ice'?'Telefonu yan çevirin. Sol yarı 1. oyuncu, sağ yarı 2. oyuncu.':'Sıra gelince cihazı birbirinize verin.')+'</p><div class="names">'+
  '<label><span><i class="sq" style="background:'+C.r+'"></i>1. oyuncu</span><input id="n0" maxlength="12" placeholder="İsim 1"></label><label><span><i class="sq" style="background:'+C.t+'"></i>2. oyuncu</span><input id="n1" maxlength="12" placeholder="İsim 2"></label></div>'+
  '<div class="btns"><button id="bGo">Başla</button><button id="bBack" class="ghost">Geri</button></div>';
