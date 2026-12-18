@@ -364,6 +364,7 @@ const PFX='kartopu8-',BC=QS.get('test')==='bc';
 function mkCode(){const a='ABCDEFGHJKMNPRSTUVYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(R()*a.length)];return s}
 function lost(why){if(!online())return;MODE='local';G={phase:'idle'};fin.hidden=true;
  dialog('<h2>Bağlantı koptu</h2><p>'+esc(why||'Diğer oyuncuyla bağlantı kesildi.')+'</p>','Ana menü',()=>{if(net)net.close();net=null;menu()})}
+function NST(t){if(!card)return;let e=$('nst');if(!e){e=document.createElement('p');e.id='nst';e.className='sub';e.style.fontSize='13px';const b=card.querySelector('button');b?card.insertBefore(e,b):card.appendChild(e)}e.textContent=t}
 function transport(id,onOpen,onConn,onErr){
  if(BC){const bc=new BroadcastChannel('kt-'+id.slice(-4)),uid=R();let cb=null;
   const t={send:o=>bc.postMessage({o,uid}),close:()=>bc.close(),on:f=>cb=f};bc.onmessage=e=>{if(e.data.uid!==uid&&cb)cb(e.data.o)};
@@ -372,19 +373,20 @@ function transport(id,onOpen,onConn,onErr){
  const TS='staticauth.openrelay.metered.ca',ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},
   {urls:['turn:'+TS+':80','turn:'+TS+':443','turn:'+TS+':443?transport=tcp','turns:'+TS+':443?transport=tcp'],username:'1924992000:kt',credential:'W9ZwGvFcLzUk2GEvFj6H/dsCuIU='},
   {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2}};
- const peer=isHost?new Peer(id,ICE):new Peer(ICE);let conn=null,opened=false,linked=false,cb=null,grace=null,rt=null,closed=false;
+ const peer=isHost?new Peer(id,ICE):new Peer(ICE);NST('Sunucuya bağlanılıyor…');
+ setTimeout(()=>{if(!opened&&!closed&&MODE==='online'){W.close();onErr('Bağlantı sunucusuna ulaşılamadı. İnternetini kontrol et. Reklam engelleyici, VPN ya da okul/iş ağı engelliyor olabilir; kapatıp ya da telefonun mobil verisiyle tekrar dene.')}},20000);let conn=null,opened=false,linked=false,cb=null,grace=null,rt=null,closed=false;
  const SOFT=['network','server-error','socket-error','socket-closed','disconnected'];
  const W={send:o=>{try{if(conn&&conn.open)conn.send(o)}catch(e){}},close:()=>{closed=true;clearTimeout(grace);clearTimeout(rt);try{peer.destroy()}catch(e){}},on:f=>cb=f};
  const fixSig=()=>{if(closed||peer.destroyed)return;if(peer.disconnected){try{peer.reconnect()}catch(e){}}};
  const startGrace=()=>{if(closed||grace)return;grace=setTimeout(()=>{grace=null;if(!(conn&&conn.open))lost()},25000);if(!isHost)redial()};
  const redial=()=>{clearTimeout(rt);if(closed||(conn&&conn.open))return;fixSig();if(!peer.disconnected&&!peer.destroyed){try{attach(peer.connect(id,{reliable:true}))}catch(e){}}rt=setTimeout(redial,3000)};
- const attach=c=>{conn=c;c.on('data',d=>{if(c===conn&&cb)cb(d)});c.on('open',()=>{if(c!==conn)return;clearTimeout(grace);grace=null;clearTimeout(rt);if(!linked){linked=true;if(isHost)onConn(W);else onOpen(W)}});c.on('close',()=>{if(c===conn&&linked)startGrace()});c.on('error',()=>{if(c===conn&&linked)startGrace()})};
+ const attach=c=>{conn=c;const IS={new:'Karşı tarafa ulaşılıyor…',checking:'Bağlantı yolu aranıyor…',connected:'Bağlandı!',completed:'Bağlandı!',disconnected:'Bağlantı zayıf, tekrar deneniyor…',failed:'Doğrudan bağlantı kurulamadı'};const iv=setInterval(()=>{if(linked||closed||c!==conn){clearInterval(iv);return}const st=c.peerConnection&&c.peerConnection.iceConnectionState;if(st){NST(IS[st]||st);if(st==='failed'&&!isHost&&MODE==='online'){clearInterval(iv);W.close();onErr('İki bilgisayar arasında bağlantı kurulamadı (ağlar birbirini engelliyor). Birini telefonun mobil verisine (hotspot) bağlayıp tekrar deneyin.')}}},500);c.on('data',d=>{if(c===conn&&cb)cb(d)});c.on('open',()=>{if(c!==conn)return;clearTimeout(grace);grace=null;clearTimeout(rt);if(!linked){linked=true;if(isHost)onConn(W);else onOpen(W)}});c.on('close',()=>{if(c===conn&&linked)startGrace()});c.on('error',()=>{if(c===conn&&linked)startGrace()})};
  peer.on('disconnected',()=>{setTimeout(fixSig,800)});if(QS.get('test'))window.__C=()=>conn&&{cid:conn.cid,open:conn.open};
  peer.on('error',e=>{if(SOFT.includes(e.type)){setTimeout(fixSig,1500);return}
   if(e.type==='unavailable-id'){if(opened){setTimeout(fixSig,2500);return}return onErr('Bu kod kullanımda, yeniden dene.')}
   if(e.type==='peer-unavailable'){if(linked){return}return onErr('Bu kodla açık oda bulunamadı. Kodu kontrol et.')}
   if(!linked)onErr('Bağlantı kurulamadı ('+e.type+').');else startGrace()});
- peer.on('open',()=>{if(opened){if(!isHost&&linked&&!(conn&&conn.open))redial();return}opened=true;
+ peer.on('open',()=>{if(opened){if(!isHost&&linked&&!(conn&&conn.open))redial();return}opened=true;NST(isHost?'Sunucuya bağlandı.':'Oda aranıyor…');
   if(isHost){peer.on('connection',c=>{const old=conn;attach(c);if(old&&old!==c){try{old.close()}catch(e){}}});onOpen()}
   else{attach(peer.connect(id,{reliable:true}));setTimeout(()=>{if(!linked&&!closed&&MODE==='online'){W.close();onErr('Odaya ulaşılamadı. Oda açık mı, kontrol et. İki bilgisayar farklı ağlardaysa birini telefonun mobil verisine (hotspot) bağlayıp tekrar deneyin.')}},30000)}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||closed)return;fixSig();if(!isHost&&linked&&!(conn&&conn.open))redial()});
