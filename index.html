@@ -369,7 +369,10 @@ function transport(id,onOpen,onConn,onErr){
   const t={send:o=>bc.postMessage({o,uid}),close:()=>bc.close(),on:f=>cb=f};bc.onmessage=e=>{if(e.data.uid!==uid&&cb)cb(e.data.o)};
   setTimeout(()=>{if(isHost){onOpen();onConn(t)}else onOpen(t)},50);return}
  if(typeof Peer==='undefined')return onErr('Bağlantı kütüphanesi yüklenemedi. Oyunu kendi sitesinden açtığından ve internete bağlı olduğundan emin ol.');
- const peer=isHost?new Peer(id):new Peer();let conn=null,opened=false,linked=false,cb=null,grace=null,rt=null,closed=false;
+ const TS='staticauth.openrelay.metered.ca',ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},
+  {urls:['turn:'+TS+':80','turn:'+TS+':443','turn:'+TS+':443?transport=tcp','turns:'+TS+':443?transport=tcp'],username:'1924992000:kt',credential:'W9ZwGvFcLzUk2GEvFj6H/dsCuIU='},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceCandidatePoolSize:2}};
+ const peer=isHost?new Peer(id,ICE):new Peer(ICE);let conn=null,opened=false,linked=false,cb=null,grace=null,rt=null,closed=false;
  const SOFT=['network','server-error','socket-error','socket-closed','disconnected'];
  const W={send:o=>{try{if(conn&&conn.open)conn.send(o)}catch(e){}},close:()=>{closed=true;clearTimeout(grace);clearTimeout(rt);try{peer.destroy()}catch(e){}},on:f=>cb=f};
  const fixSig=()=>{if(closed||peer.destroyed)return;if(peer.disconnected){try{peer.reconnect()}catch(e){}}};
@@ -383,7 +386,7 @@ function transport(id,onOpen,onConn,onErr){
   if(!linked)onErr('Bağlantı kurulamadı ('+e.type+').');else startGrace()});
  peer.on('open',()=>{if(opened){if(!isHost&&linked&&!(conn&&conn.open))redial();return}opened=true;
   if(isHost){peer.on('connection',c=>{const old=conn;attach(c);if(old&&old!==c){try{old.close()}catch(e){}}});onOpen()}
-  else attach(peer.connect(id,{reliable:true}))});
+  else{attach(peer.connect(id,{reliable:true}));setTimeout(()=>{if(!linked&&!closed&&MODE==='online'){W.close();onErr('Odaya ulaşılamadı. Oda açık mı, kontrol et. İki bilgisayar farklı ağlardaysa birini telefonun mobil verisine (hotspot) bağlayıp tekrar deneyin.')}},30000)}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||closed)return;fixSig();if(!isHost&&linked&&!(conn&&conn.open))redial()});
  addEventListener('online',fixSig);
  net={send(){},close(){W.close()},on(){}}}
